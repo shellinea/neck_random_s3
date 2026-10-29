@@ -1,0 +1,16 @@
+SOURCE SHA256=652b6d5cafc33e852ac160bb57994116a55e9910b47ab24050ee37b5ccb74597
+
+OLD yaw=(950, 1750), pitch=(1450, 1750)
+
+CURRENT yaw=(970, 1730), pitch=(1470, 1730); center=(1350, 1650); per-side margin=20us
+
+All configured startup/random/intermediate/home pulse paths checked. Exhaustive output projection pairs=198621 PASS.
+
+Ideal50Hz/14bit quantized pulse extrema=[('yaw', 970.458984375, 1729.736328125), ('pitch', 1469.7265625, 1729.736328125)]; remain inside OLD ranges. This is not an oscilloscope measurement and assumes nominal configured timer.
+
+CAVEAT: interval subsets DO NOT establish the set of paired poses is a subset of previously physically validated paired poses. Old random action chooses one axis at a time; current diagonal combined poses require physical clearance validation. Immediate shutdown home command also changes motion dynamics; no position/current feedback. No absolute no-damage guarantee.
+
+command=['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\random_key_check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\main\\neck_random.c']
+stdout='RANDOM MODEL: 20000 moves, 8 directions+center, center_visits=3012; limits/diamond/interpolation/theoretical-speed PASS\nKEY MODEL: standby/short-press/3s-start/release-arm/5s-home/1500ms-servo-off/no-held-restart/restart PASS\nHOST MODEL/SOURCE CHECK ONLY, not compiled firmware execution or hardware measurement\n'
+stderr=''
+exit=0
