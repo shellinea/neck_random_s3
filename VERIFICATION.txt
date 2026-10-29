@@ -425,3 +425,71 @@ exit=0
 Restored SHA256=290c4f6b767c460d0bd3561601aeded241b8d17ae320df3e4aa9f497609b58a4 equals original baseline. Modified dual source retained; rollback script restores original HOLD baseline, NOT previous single-servo program.
 
 DIFF reconstruction PASS. Host models/source checks only; no real waveform/current/position measurement.
+
+RANDOM V8 FINAL: confirmed user git baseline acbed7c dual-sweep main source preserved at verification/before_random_v7.c. Before-key V7 autostart source preserved verification/before_key_random_v8.c. Added GPIO12 active-HIGH 3s start, 5s shutdown; start does not wait for release, release30ms arms shutdown. Stop checks every motion update20ms/dwell10ms. On shutdown sends center1350/1650 immediately, waits1500ms (not feedback confirmed), stops both PWM, GPIO11 LOW; GPIO21 kept HIGH for logical standby. Releases shutdown key before accepting another start. GPIO13/ch0,GPIO14/ch1,50Hz14bit setup retained from committed working sweep. Old ranges yaw950..1750,pitch1450..1750 with20us margin =>970..1730,1470..1730. Diamond normalized coupling enforced on targets AND every output. Own xorshift32 seeded once esp_random. Smooth quintic synchronized interpolation. Changed source/settings names documented in README_CN.md. Build verification/build_random_v8.log BUILD_EXIT=0. NOT FLASHED OR HARDWARE VERIFIED.
+
+ORIGINAL_BASELINE
+command=['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\random_key_check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\baseline.c']
+stdout='LEGACY: RANDOM_ENABLED=0\nHOST MODEL/SOURCE CHECK ONLY\n'
+stderr=''
+exit=0
+
+ORIGINAL_BASELINE SHA256=290c4f6b767c460d0bd3561601aeded241b8d17ae320df3e4aa9f497609b58a4
+
+BASELINE_COMMITTED
+command=['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\random_key_check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\before_random_v7.c']
+stdout='LEGACY: dual full-range sweep\nHOST MODEL/SOURCE CHECK ONLY\n'
+stderr=''
+exit=0
+
+BASELINE_COMMITTED SHA256=03146562a9f0076c5930822e908ebaf6aaac53a408fad126d09ad7c7fdebf873
+
+BEFORE_KEY_V7
+command=['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\random_key_check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\before_key_random_v8.c']
+stdout='RANDOM MODEL: 20000 moves, 8 directions+center, center_visits=3012; limits/diamond/interpolation/theoretical-speed PASS\nKEY MODE absent: random autostart\nHOST MODEL/SOURCE CHECK ONLY, not compiled firmware execution or hardware measurement\n'
+stderr=''
+exit=0
+
+BEFORE_KEY_V7 SHA256=46961e183f027d7fa162cf0ea095db58a6ed334a132ebcc31c07e842aa27755f
+
+MODIFIED_V8
+command=['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\random_key_check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\main\\neck_random.c']
+stdout='RANDOM MODEL: 20000 moves, 8 directions+center, center_visits=3012; limits/diamond/interpolation/theoretical-speed PASS\nKEY MODEL: standby/short-press/3s-start/release-arm/5s-home/1500ms-servo-off/no-held-restart/restart PASS\nHOST MODEL/SOURCE CHECK ONLY, not compiled firmware execution or hardware measurement\n'
+stderr=''
+exit=0
+
+MODIFIED_V8 SHA256=652b6d5cafc33e852ac160bb57994116a55e9910b47ab24050ee37b5ccb74597
+
+ROLLBACK ORIGINAL
+command=['D:\\Espressif\\tools\\idf-git\\2.44.0\\bin\\bash.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\ROLLBACK.sh', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\restored.c']
+stdout=''
+stderr=''
+exit=0
+
+ROLLBACK ORIGINAL CHECK
+command=['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\random_key_check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\restored.c']
+stdout='LEGACY: RANDOM_ENABLED=0\nHOST MODEL/SOURCE CHECK ONLY\n'
+stderr=''
+exit=0
+
+ROLLBACK COMMITTED
+command=['D:\\Espressif\\tools\\idf-git\\2.44.0\\bin\\bash.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\ROLLBACK.sh', '--previous-committed', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\restored_committed.c']
+stdout=''
+stderr=''
+exit=0
+
+ROLLBACK COMMITTED CHECK
+command=['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\random_key_check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\restored_committed.c']
+stdout='LEGACY: dual full-range sweep\nHOST MODEL/SOURCE CHECK ONLY\n'
+stderr=''
+exit=0
+
+ROLLBACK COMMITTED SWEEP CHECK
+command=['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\sweep_check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\restored_committed.c']
+stdout='DUAL_SOURCE_MAPPING: GPIO13/channel0 GPIO14/channel1 PASS\nBENCH_SWEEP model: GPIO=13 endpoints=[500, 2500, 500, 2500, 500] steps=1800 bounds=PASS\nHOST MODEL/SOURCE CHECK ONLY; no real waveform/servo verification\n'
+stderr=''
+exit=0
+
+Both restored hashes match their pristine baselines. V8 source untouched by separate-copy rollback. Default ROLLBACK restores original HOLD baseline; --previous-committed restores user acbed7c dual-sweep source, not a mechanically safe neck program.
+
+DIFF reconstruction PASS (original baseline -> modified V8). Claims limited to compile success, host models/source checks; physical neck clearance, home arrival, voltage/current and new key flow not observed.

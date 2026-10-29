@@ -1,0 +1,4 @@
+command=python D:\Desktop\XQ_project\neck_random_s3\verification\sweep_check.py D:\Desktop\XQ_project\neck_random_s3\verification\before_random_v7.c
+stdout='DUAL_SOURCE_MAPPING: GPIO13/channel0 GPIO14/channel1 PASS\nBENCH_SWEEP model: GPIO=13 endpoints=[500, 2500, 500, 2500, 500] steps=1800 bounds=PASS\nHOST MODEL/SOURCE CHECK ONLY; no real waveform/servo verification\n'
+stderr=''
+exit=0
