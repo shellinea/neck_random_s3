@@ -1,0 +1,17 @@
+PASSIVE AUTOSTART CAPTURE, no reset/write
+OPEN COM8
+[0;32mI (104) esp_image: segment 1: paddr=0001b2a8 vaddr=3fc925[0;32mI (65596) neck: from=1345,1630 target=1310,1650 duration=2074ms[0m
+
+[0;32mI (69026) neck: from=1310,1650 target=1310,1615 duration=1917ms[0m
+
+[0;32mI (71796) neck: from=1310,1615 target=1388,1650 duration=2512ms[0m
+
+[0;32mI (75556) neck: from=1388,1650 target=1342,1650 duration=3062ms[0m
+
+[0;32mI (79996) neck: from=1342,1650 target=1332,1672 duration=2733ms[0m
+
+[0;32mI (84026) neck: from=1332,1672 target=1310,1650 duration=2796ms[0m
+
+[0;32mI (87776) neck: from=1310,1650 target=1310,1650 duration=2204ms[0m
+
+END SESSION

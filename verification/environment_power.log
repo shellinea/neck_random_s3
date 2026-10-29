@@ -1,0 +1,42 @@
+Setting IDF_PATH: D:\Espressif\frameworks\esp-idf-v5.3.2
+Checking Python compatibility
+Adding ESP-IDF tools to PATH...
+
+Name                           Value
+----                           -----
+OPENOCD_SCRIPTS                D:\Espressif\tools\openocd-esp32\v0.12.0-esp32-20241016\openocd-esp32\share\openocd\scri…
+IDF_CCACHE_ENABLE              1
+ESP_ROM_ELF_DIR                D:\Espressif\tools\esp-rom-elfs\20240305\
+IDF_PYTHON_ENV_PATH            D:\Espressif\python_env\idf5.3_py3.11_env
+ESP_IDF_VERSION                5.3
+IDF_DEACTIVATE_FILE_PATH       C:\Users\ADMINI~1\AppData\Local\Temp\tmpbt99eo_cidf_13620
+
+Added to PATH
+-------------
+D:\Espressif\tools\xtensa-esp-elf-gdb\14.2_20240403\xtensa-esp-elf-gdb\bin
+D:\Espressif\tools\riscv32-esp-elf-gdb\14.2_20240403\riscv32-esp-elf-gdb\bin
+D:\Espressif\tools\xtensa-esp-elf\esp-13.2.0_20240530\xtensa-esp-elf\bin
+D:\Espressif\tools\esp-clang\16.0.1-fe4f10a809\esp-clang\bin
+D:\Espressif\tools\riscv32-esp-elf\esp-13.2.0_20240530\riscv32-esp-elf\bin
+D:\Espressif\tools\esp32ulp-elf\2.38_20240113\esp32ulp-elf\bin
+D:\Espressif\tools\cmake\3.30.2\bin
+D:\Espressif\tools\openocd-esp32\v0.12.0-esp32-20241016\openocd-esp32\bin
+D:\Espressif\tools\ninja\1.12.1\
+D:\Espressif\tools\idf-exe\1.0.3\
+D:\Espressif\tools\ccache\4.10.2\ccache-4.10.2-windows-x86_64
+D:\Espressif\tools\dfu-util\0.11\dfu-util-0.11-win64
+D:\Espressif\python_env\idf5.3_py3.11_env\Scripts
+D:\Espressif\frameworks\esp-idf-v5.3.2\tools
+Checking if Python packages are up to date...
+
+Detected installed tools that are not currently used by active ESP-IDF version.
+For removing old versions of ccache, cmake, esp-clang, esp-clang-libs, esp-rom-elfs, idf-driver, idf-python-wheels, ninja, openocd-esp32, python, riscv32-esp-elf, riscv32-esp-elf-gdb, xtensa-esp-elf, xtensa-esp-elf-gdb use command 'python.exe D:\Espressif\frameworks\esp-idf-v5.3.2\tools\idf_tools.py uninstall'
+For free up even more space, remove installation packages of those tools. Use option 'python.exe D:\Espressif\frameworks\esp-idf-v5.3.2\tools\idf_tools.py uninstall --remove-archives'.
+
+
+Done! You can now compile ESP-IDF projects.
+Go to the project directory and run:
+    idf.py build
+
+
+

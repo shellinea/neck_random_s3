@@ -1,0 +1,4 @@
+command=python D:\Desktop\XQ_project\neck_random_s3\verification\check.py D:\Desktop\XQ_project\neck_random_s3\verification\before_amplitude_v4.c
+stdout='RANDOM_ENABLED=1 transitions=10000 bounds=PASS\nMODEL ONLY: validates envelope/interpolation, not firmware execution or physical safety\n'
+stderr=''
+exit=0

@@ -1,0 +1,67 @@
+POWER GATE FOLLOW-UP. Roles retained from previous turn. Baseline remains original new-program HOLD variant; previous enabled version saved at verification/before_power_gate.c. All host checks below are source structure + mathematical/state models, NOT actual MCU execution.
+
+BASELINE SHA256=290c4f6b767c460d0bd3561601aeded241b8d17ae320df3e4aa9f497609b58a4
+
+BASELINE power trace
+command=['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\power_check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\baseline.c']
+stdout='battery/no-key: pwm=1\nshort-press: pwm=1\non-held-2500ms: pwm=1\non-released: pwm=1\noff-held-3000ms: pwm=1\nafter-off/no-key: pwm=1\nnew-long-press: pwm=1\nSOURCE STRUCTURE + HOST MODEL ONLY; no board execution\n'
+stderr=''
+exit=0
+
+BASELINE bounds model
+command=['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\baseline.c']
+stdout='RANDOM_ENABLED=0 transitions=0 bounds=PASS\nMODEL ONLY: validates envelope/interpolation, not firmware execution or physical safety\n'
+stderr=''
+exit=0
+
+BEFORE_POWER_GATE SHA256=3e426efba851656eea8f61a5b810fcd3a6f86436bcb82e71e3e7e7a554e40cba
+
+BEFORE_POWER_GATE power trace
+command=['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\power_check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\before_power_gate.c']
+stdout='battery/no-key: pwm=1\nshort-press: pwm=1\non-held-2500ms: pwm=1\non-released: pwm=1\noff-held-3000ms: pwm=1\nafter-off/no-key: pwm=1\nnew-long-press: pwm=1\nSOURCE STRUCTURE + HOST MODEL ONLY; no board execution\n'
+stderr=''
+exit=0
+
+BEFORE_POWER_GATE bounds model
+command=['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\before_power_gate.c']
+stdout='RANDOM_ENABLED=1 transitions=10000 bounds=PASS\nMODEL ONLY: validates envelope/interpolation, not firmware execution or physical safety\n'
+stderr=''
+exit=0
+
+MODIFIED SHA256=ac6c5840d4fe05c1fccaef03164ce8c8b70bcc99284ca3a2e0a8c3f235ac8299
+
+MODIFIED power trace
+command=['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\power_check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\main\\neck_random.c']
+stdout='battery/no-key: pwm=0\nshort-press: pwm=0\non-held-2500ms: pwm=0\non-released: pwm=1\noff-held-3000ms: pwm=0\nafter-off/no-key: pwm=0\nnew-long-press: pwm=1\nSOURCE STRUCTURE + HOST MODEL ONLY; no board execution\n'
+stderr=''
+exit=0
+
+MODIFIED bounds model
+command=['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\main\\neck_random.c']
+stdout='RANDOM_ENABLED=1 transitions=10000 bounds=PASS\nMODEL ONLY: validates envelope/interpolation, not firmware execution or physical safety\n'
+stderr=''
+exit=0
+
+ROLLBACK execution
+command=['D:\\Espressif\\tools\\idf-git\\2.44.0\\bin\\bash.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\ROLLBACK.sh', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\restored.c']
+stdout=''
+stderr=''
+exit=0
+
+ROLLBACK power trace
+command=['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\power_check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\restored.c']
+stdout='battery/no-key: pwm=1\nshort-press: pwm=1\non-held-2500ms: pwm=1\non-released: pwm=1\noff-held-3000ms: pwm=1\nafter-off/no-key: pwm=1\nnew-long-press: pwm=1\nSOURCE STRUCTURE + HOST MODEL ONLY; no board execution\n'
+stderr=''
+exit=0
+
+ROLLBACK bounds model
+command=['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\restored.c']
+stdout='RANDOM_ENABLED=0 transitions=0 bounds=PASS\nMODEL ONLY: validates envelope/interpolation, not firmware execution or physical safety\n'
+stderr=''
+exit=0
+
+ROLLBACK restored SHA256=290c4f6b767c460d0bd3561601aeded241b8d17ae320df3e4aa9f497609b58a4; equals original baseline. MODIFIED_FILE unchanged by rollback on separate copy. WARNING: rollback restores legacy no-button-gate behavior, not a safe new deployment.
+
+DIFF.patch reconstruction PASS (unified hunks applied to baseline).
+
+idf.py build: BUILD_EXIT=0, Project build complete. Literal stdout/stderr merged in verification/build_power.log; exported environment log verification/environment_power.log. Hardware not attached/flashed/tested. Changed symbols: app_main, power_gpio_init, wait_for_power_on, service_delay, shutdown_outputs; GPIO12/21/11 gate.

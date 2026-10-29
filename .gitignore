@@ -1,0 +1,15 @@
+# ESP-IDF 构建产物（128MB，不入库，由 idf.py build 重新生成）
+build/
+
+# ESP-IDF 生成/临时文件
+sdkconfig.old
+sdkconfig.old.*
+dependencies.lock
+
+# 编辑器与系统临时文件
+.vscode/.browse.c_cpp.db*
+.vscode/cache.properties
+.vscode/launch.json.bak
+Thumbs.db
+desktop.ini
+*~

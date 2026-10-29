@@ -1,0 +1,427 @@
+BASELINE
+['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\baseline.c']
+stdout='RANDOM_ENABLED=0 transitions=0 bounds=PASS\nMODEL ONLY: validates envelope/interpolation, not firmware execution or physical safety\n'
+stderr=''
+exit=0
+SHA256=290c4f6b767c460d0bd3561601aeded241b8d17ae320df3e4aa9f497609b58a4
+
+MODIFIED
+['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\main\\neck_random.c']
+stdout='RANDOM_ENABLED=1 transitions=10000 bounds=PASS\nMODEL ONLY: validates envelope/interpolation, not firmware execution or physical safety\n'
+stderr=''
+exit=0
+SHA256=3e426efba851656eea8f61a5b810fcd3a6f86436bcb82e71e3e7e7a554e40cba
+
+['D:\\Espressif\\tools\\idf-git\\2.44.0\\bin\\bash.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\ROLLBACK.sh', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\restored.c']
+stdout=''
+stderr=''
+exit=0
+
+ROLLBACK
+['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\restored.c']
+stdout='RANDOM_ENABLED=0 transitions=0 bounds=PASS\nMODEL ONLY: validates envelope/interpolation, not firmware execution or physical safety\n'
+stderr=''
+exit=0
+SHA256=290c4f6b767c460d0bd3561601aeded241b8d17ae320df3e4aa9f497609b58a4
+
+Rollback hash equals pristine baseline. Baseline is a commissioning HOLD variant of this NEW standalone program, not the original full robot firmware. Original robot project was not edited. Changed field: RANDOM_ENABLED 0 -> 1. Tests are host mathematical models, not hardware execution. Earlier PDF extraction failed: ModuleNotFoundError fitz, exit 1; resolved with pypdf.
+ESP-IDF 5.3.2 build: build/neck_random_s3.bin generated; 1016/1016 completed; Project build complete. Literal log: verification/build.log. No flashing performed.
+
+
+POWER GATE FOLLOW-UP. Roles retained from previous turn. Baseline remains original new-program HOLD variant; previous enabled version saved at verification/before_power_gate.c. All host checks below are source structure + mathematical/state models, NOT actual MCU execution.
+
+BASELINE SHA256=290c4f6b767c460d0bd3561601aeded241b8d17ae320df3e4aa9f497609b58a4
+
+BASELINE power trace
+command=['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\power_check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\baseline.c']
+stdout='battery/no-key: pwm=1\nshort-press: pwm=1\non-held-2500ms: pwm=1\non-released: pwm=1\noff-held-3000ms: pwm=1\nafter-off/no-key: pwm=1\nnew-long-press: pwm=1\nSOURCE STRUCTURE + HOST MODEL ONLY; no board execution\n'
+stderr=''
+exit=0
+
+BASELINE bounds model
+command=['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\baseline.c']
+stdout='RANDOM_ENABLED=0 transitions=0 bounds=PASS\nMODEL ONLY: validates envelope/interpolation, not firmware execution or physical safety\n'
+stderr=''
+exit=0
+
+BEFORE_POWER_GATE SHA256=3e426efba851656eea8f61a5b810fcd3a6f86436bcb82e71e3e7e7a554e40cba
+
+BEFORE_POWER_GATE power trace
+command=['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\power_check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\before_power_gate.c']
+stdout='battery/no-key: pwm=1\nshort-press: pwm=1\non-held-2500ms: pwm=1\non-released: pwm=1\noff-held-3000ms: pwm=1\nafter-off/no-key: pwm=1\nnew-long-press: pwm=1\nSOURCE STRUCTURE + HOST MODEL ONLY; no board execution\n'
+stderr=''
+exit=0
+
+BEFORE_POWER_GATE bounds model
+command=['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\before_power_gate.c']
+stdout='RANDOM_ENABLED=1 transitions=10000 bounds=PASS\nMODEL ONLY: validates envelope/interpolation, not firmware execution or physical safety\n'
+stderr=''
+exit=0
+
+MODIFIED SHA256=ac6c5840d4fe05c1fccaef03164ce8c8b70bcc99284ca3a2e0a8c3f235ac8299
+
+MODIFIED power trace
+command=['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\power_check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\main\\neck_random.c']
+stdout='battery/no-key: pwm=0\nshort-press: pwm=0\non-held-2500ms: pwm=0\non-released: pwm=1\noff-held-3000ms: pwm=0\nafter-off/no-key: pwm=0\nnew-long-press: pwm=1\nSOURCE STRUCTURE + HOST MODEL ONLY; no board execution\n'
+stderr=''
+exit=0
+
+MODIFIED bounds model
+command=['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\main\\neck_random.c']
+stdout='RANDOM_ENABLED=1 transitions=10000 bounds=PASS\nMODEL ONLY: validates envelope/interpolation, not firmware execution or physical safety\n'
+stderr=''
+exit=0
+
+ROLLBACK execution
+command=['D:\\Espressif\\tools\\idf-git\\2.44.0\\bin\\bash.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\ROLLBACK.sh', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\restored.c']
+stdout=''
+stderr=''
+exit=0
+
+ROLLBACK power trace
+command=['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\power_check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\restored.c']
+stdout='battery/no-key: pwm=1\nshort-press: pwm=1\non-held-2500ms: pwm=1\non-released: pwm=1\noff-held-3000ms: pwm=1\nafter-off/no-key: pwm=1\nnew-long-press: pwm=1\nSOURCE STRUCTURE + HOST MODEL ONLY; no board execution\n'
+stderr=''
+exit=0
+
+ROLLBACK bounds model
+command=['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\restored.c']
+stdout='RANDOM_ENABLED=0 transitions=0 bounds=PASS\nMODEL ONLY: validates envelope/interpolation, not firmware execution or physical safety\n'
+stderr=''
+exit=0
+
+ROLLBACK restored SHA256=290c4f6b767c460d0bd3561601aeded241b8d17ae320df3e4aa9f497609b58a4; equals original baseline. MODIFIED_FILE unchanged by rollback on separate copy. WARNING: rollback restores legacy no-button-gate behavior, not a safe new deployment.
+
+DIFF.patch reconstruction PASS (unified hunks applied to baseline).
+
+idf.py build: BUILD_EXIT=0, Project build complete. Literal stdout/stderr merged in verification/build_power.log; exported environment log verification/environment_power.log. Hardware not attached/flashed/tested. Changed symbols: app_main, power_gpio_init, wait_for_power_on, service_delay, shutdown_outputs; GPIO12/21/11 gate.
+
+EDITOR FOLLOW-UP: native C/C++ configuration added at D:\Desktop\XQ_project\neck_random_s3\.vscode\c_cpp_properties.json. Existing settings.json untouched. Before: c_cpp_properties.json absent. After: compileCommands points to existing build database; exactly one neck_random.c entry, actual Xtensa compiler exists.
+
+Actual compiler syntax check
+command=D:\Espressif\tools\xtensa-esp-elf\esp-13.2.0_20240530\xtensa-esp-elf\bin\xtensa-esp32s3-elf-gcc.exe -DESP_PLATFORM -DIDF_VER=\"v5.3.2-dirty\" -DSOC_MMU_PAGE_SIZE=CONFIG_MMU_PAGE_SIZE -DSOC_XTAL_FREQ_MHZ=CONFIG_XTAL_FREQ -D_GLIBCXX_HAVE_POSIX_SEMAPHORE -D_GLIBCXX_USE_POSIX_SEMAPHORE -D_GNU_SOURCE -D_POSIX_READER_WRITER_LOCKS -ID:/Desktop/XQ_project/neck_random_s3/build/config -ID:/Desktop/XQ_project/neck_random_s3/main -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/newlib/platform_include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/freertos/config/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/freertos/config/include/freertos -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/freertos/config/xtensa/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/freertos/FreeRTOS-Kernel/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/freertos/FreeRTOS-Kernel/portable/xtensa/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/freertos/FreeRTOS-Kernel/portable/xtensa/include/freertos -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/freertos/esp_additions/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_hw_support/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_hw_support/include/soc -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_hw_support/include/soc/esp32s3 -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_hw_support/dma/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_hw_support/ldo/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_hw_support/port/esp32s3/. -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_hw_support/port/esp32s3/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/heap/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/log/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/soc/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/soc/esp32s3 -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/soc/esp32s3/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/hal/platform_port/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/hal/esp32s3/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/hal/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_rom/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_rom/include/esp32s3 -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_rom/esp32s3 -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_common/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_system/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_system/port/soc -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_system/port/include/private -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/xtensa/esp32s3/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/xtensa/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/xtensa/deprecated_include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/lwip/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/lwip/include/apps -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/lwip/include/apps/sntp -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/lwip/lwip/src/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/lwip/port/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/lwip/port/freertos/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/lwip/port/esp32xx/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/lwip/port/esp32xx/include/arch -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/lwip/port/esp32xx/include/sys -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/driver/deprecated -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/driver/i2c/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/driver/touch_sensor/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/driver/twai/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/driver/touch_sensor/esp32s3/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_pm/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_ringbuf/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_driver_gpio/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_driver_pcnt/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_driver_gptimer/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_driver_spi/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_driver_mcpwm/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_driver_ana_cmpr/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_driver_i2s/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_driver_sdmmc/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/sdmmc/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_driver_sdspi/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_driver_sdio/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_driver_dac/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_driver_rmt/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_driver_tsens/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_driver_sdm/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_driver_i2c/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_driver_uart/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/vfs/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_driver_ledc/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_driver_parlio/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_driver_usb_serial_jtag/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_timer/include -mlongcalls  -fno-builtin-memcpy -fno-builtin-memset -fno-builtin-bzero -fno-builtin-stpcpy -fno-builtin-strncpy -fdiagnostics-color=always -ffunction-sections -fdata-sections -Wall -Werror=all -Wno-error=unused-function -Wno-error=unused-variable -Wno-error=unused-but-set-variable -Wno-error=deprecated-declarations -Wextra -Wno-unused-parameter -Wno-sign-compare -Wno-enum-conversion -gdwarf-4 -ggdb -Og -fno-shrink-wrap -fmacro-prefix-map=D:/Desktop/XQ_project/neck_random_s3=. -fmacro-prefix-map=D:/Espressif/frameworks/esp-idf-v5.3.2=/IDF -fstrict-volatile-bitfields -fno-jump-tables -fno-tree-switch-conversion -std=gnu17 -Wno-old-style-declaration -o esp-idf\main\CMakeFiles\__idf_main.dir\neck_random.c.obj -c D:\Desktop\XQ_project\neck_random_s3\main\neck_random.c -fsyntax-only
+cwd=D:/Desktop/XQ_project/neck_random_s3/build
+stdout=''
+stderr=''
+exit=0
+
+BASELINE ['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\power_check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\baseline.c']
+stdout='battery/no-key: pwm=1\nshort-press: pwm=1\non-held-2500ms: pwm=1\non-released: pwm=1\noff-held-3000ms: pwm=1\nafter-off/no-key: pwm=1\nnew-long-press: pwm=1\nSOURCE STRUCTURE + HOST MODEL ONLY; no board execution\n'
+stderr=''
+exit=0
+
+BASELINE ['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\baseline.c']
+stdout='RANDOM_ENABLED=0 transitions=0 bounds=PASS\nMODEL ONLY: validates envelope/interpolation, not firmware execution or physical safety\n'
+stderr=''
+exit=0
+
+MODIFIED ['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\power_check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\main\\neck_random.c']
+stdout='battery/no-key: pwm=0\nshort-press: pwm=0\non-held-2500ms: pwm=0\non-released: pwm=1\noff-held-3000ms: pwm=0\nafter-off/no-key: pwm=0\nnew-long-press: pwm=1\nSOURCE STRUCTURE + HOST MODEL ONLY; no board execution\n'
+stderr=''
+exit=0
+
+MODIFIED ['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\main\\neck_random.c']
+stdout='RANDOM_ENABLED=1 transitions=10000 bounds=PASS\nMODEL ONLY: validates envelope/interpolation, not firmware execution or physical safety\n'
+stderr=''
+exit=0
+
+ROLLBACK ['D:\\Espressif\\tools\\idf-git\\2.44.0\\bin\\bash.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\ROLLBACK.sh', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\restored.c']
+stdout=''
+stderr=''
+exit=0
+
+ROLLBACK ['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\power_check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\restored.c']
+stdout='battery/no-key: pwm=1\nshort-press: pwm=1\non-held-2500ms: pwm=1\non-released: pwm=1\noff-held-3000ms: pwm=1\nafter-off/no-key: pwm=1\nnew-long-press: pwm=1\nSOURCE STRUCTURE + HOST MODEL ONLY; no board execution\n'
+stderr=''
+exit=0
+
+ROLLBACK ['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\restored.c']
+stdout='RANDOM_ENABLED=0 transitions=0 bounds=PASS\nMODEL ONLY: validates envelope/interpolation, not firmware execution or physical safety\n'
+stderr=''
+exit=0
+
+Original source unchanged SHA256=ac6c5840d4fe05c1fccaef03164ce8c8b70bcc99284ca3a2e0a8c3f235ac8299. ROLLBACK matches original baseline. Checks of state/motion remain host models. No observed live VS Code diagnostics; disappearance of squiggles not yet confirmed. No hardware test.
+
+POWER/SUPPLY DIAGNOSTIC FOLLOW-UP: manual re-read PDF pages 3,6,8. Firmware unmodified. Repeated power-state host model; no serial/hardware observations.
+
+Rollback command=['D:\\Espressif\\tools\\idf-git\\2.44.0\\bin\\bash.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\ROLLBACK.sh', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\restored.c']
+stdout=''
+stderr=''
+exit=0
+
+BASELINE command=['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\power_check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\baseline.c']
+stdout='battery/no-key: pwm=1\nshort-press: pwm=1\non-held-2500ms: pwm=1\non-released: pwm=1\noff-held-3000ms: pwm=1\nafter-off/no-key: pwm=1\nnew-long-press: pwm=1\nSOURCE STRUCTURE + HOST MODEL ONLY; no board execution\n'
+stderr=''
+exit=0
+SHA256=290c4f6b767c460d0bd3561601aeded241b8d17ae320df3e4aa9f497609b58a4
+
+MODIFIED command=['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\power_check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\main\\neck_random.c']
+stdout='battery/no-key: pwm=0\nshort-press: pwm=0\non-held-2500ms: pwm=0\non-released: pwm=1\noff-held-3000ms: pwm=0\nafter-off/no-key: pwm=0\nnew-long-press: pwm=1\nSOURCE STRUCTURE + HOST MODEL ONLY; no board execution\n'
+stderr=''
+exit=0
+SHA256=ac6c5840d4fe05c1fccaef03164ce8c8b70bcc99284ca3a2e0a8c3f235ac8299
+
+ROLLBACK command=['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\power_check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\restored.c']
+stdout='battery/no-key: pwm=1\nshort-press: pwm=1\non-held-2500ms: pwm=1\non-released: pwm=1\noff-held-3000ms: pwm=1\nafter-off/no-key: pwm=1\nnew-long-press: pwm=1\nSOURCE STRUCTURE + HOST MODEL ONLY; no board execution\n'
+stderr=''
+exit=0
+SHA256=290c4f6b767c460d0bd3561601aeded241b8d17ae320df3e4aa9f497609b58a4
+
+LIVE SERIAL FOLLOW-UP: COM7 ESP USB VID303A PID1001 initially enumerated. Open failed FileNotFoundError(2), first command exit 1. Changed command rediscovered four times, ESP device absent all four; no firmware log captured. No reset/flash/write sent. Evidence: verification/serial_live_20261029.log. No conclusion on actual rail voltage/current.
+
+ROLLBACK command=['D:\\Espressif\\tools\\idf-git\\2.44.0\\bin\\bash.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\ROLLBACK.sh', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\restored.c'] stdout='' stderr='' exit=0
+
+BASELINE command=['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\power_check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\baseline.c']
+stdout='battery/no-key: pwm=1\nshort-press: pwm=1\non-held-2500ms: pwm=1\non-released: pwm=1\noff-held-3000ms: pwm=1\nafter-off/no-key: pwm=1\nnew-long-press: pwm=1\nSOURCE STRUCTURE + HOST MODEL ONLY; no board execution\n'
+stderr=''
+exit=0
+
+MODIFIED command=['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\power_check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\main\\neck_random.c']
+stdout='battery/no-key: pwm=0\nshort-press: pwm=0\non-held-2500ms: pwm=0\non-released: pwm=1\noff-held-3000ms: pwm=0\nafter-off/no-key: pwm=0\nnew-long-press: pwm=1\nSOURCE STRUCTURE + HOST MODEL ONLY; no board execution\n'
+stderr=''
+exit=0
+
+ROLLBACK command=['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\power_check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\restored.c']
+stdout='battery/no-key: pwm=1\nshort-press: pwm=1\non-held-2500ms: pwm=1\non-released: pwm=1\noff-held-3000ms: pwm=1\nafter-off/no-key: pwm=1\nnew-long-press: pwm=1\nSOURCE STRUCTURE + HOST MODEL ONLY; no board execution\n'
+stderr=''
+exit=0
+
+LIVE OBSERVATION: captured two boots showing rst:0x8 (TG1WDT_SYS_RST) and neck Standby. No Power-on authorized or motion target records captured. Flash detected 16MB vs configured image 2MB warning, not evidence of motion failure. Saved PC 0x40382344 resolves _xt_context_save at xtensa_context.S:217 with local ELF; insufficient backtrace for root cause. No brownout text observed; voltage/current not measured. Capture closed normally after reconnecting read errors; no reset or writes sent.
+
+['D:\\Espressif\\tools\\idf-git\\2.44.0\\bin\\bash.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\ROLLBACK.sh', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\restored.c'] stdout='' stderr='' exit=0
+
+BASELINE ['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\power_check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\baseline.c']
+stdout='battery/no-key: pwm=1\nshort-press: pwm=1\non-held-2500ms: pwm=1\non-released: pwm=1\noff-held-3000ms: pwm=1\nafter-off/no-key: pwm=1\nnew-long-press: pwm=1\nSOURCE STRUCTURE + HOST MODEL ONLY; no board execution\n'
+stderr=''
+exit=0
+
+MODIFIED ['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\power_check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\main\\neck_random.c']
+stdout='battery/no-key: pwm=0\nshort-press: pwm=0\non-held-2500ms: pwm=0\non-released: pwm=1\noff-held-3000ms: pwm=0\nafter-off/no-key: pwm=0\nnew-long-press: pwm=1\nSOURCE STRUCTURE + HOST MODEL ONLY; no board execution\n'
+stderr=''
+exit=0
+
+ROLLBACK ['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\power_check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\restored.c']
+stdout='battery/no-key: pwm=1\nshort-press: pwm=1\non-held-2500ms: pwm=1\non-released: pwm=1\noff-held-3000ms: pwm=1\nafter-off/no-key: pwm=1\nnew-long-press: pwm=1\nSOURCE STRUCTURE + HOST MODEL ONLY; no board execution\n'
+stderr=''
+exit=0
+
+KEY DIAGNOSTIC REVISION: changed wait_for_power_on, wait_button_release and app_main logs only. Added KEY_DIAG_V2 reset reason, raw GPIO12/held_ms heartbeat and latch/release/PWM checkpoints. Pins, timing, motion envelope and watchdog settings unchanged. Before snapshot verification/before_key_diagnostics.c SHA256 ac6c5840d4fe05c1fccaef03164ce8c8b70bcc99284ca3a2e0a8c3f235ac8299. Compiled with ESP-IDF5.3.2, verification/build_key_diag.log BUILD_EXIT=0. NOT FLASHED; device still has preceding build. Prior captured WDT evidence is not evidence about this new binary.
+
+BASELINE ['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\power_check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\baseline.c']
+stdout='battery/no-key: pwm=1\nshort-press: pwm=1\non-held-2500ms: pwm=1\non-released: pwm=1\noff-held-3000ms: pwm=1\nafter-off/no-key: pwm=1\nnew-long-press: pwm=1\nSOURCE STRUCTURE + HOST MODEL ONLY; no board execution\n'
+stderr=''
+exit=0
+
+BASELINE ['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\baseline.c']
+stdout='RANDOM_ENABLED=0 transitions=0 bounds=PASS\nMODEL ONLY: validates envelope/interpolation, not firmware execution or physical safety\n'
+stderr=''
+exit=0
+
+BEFORE_DIAG ['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\power_check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\before_key_diagnostics.c']
+stdout='battery/no-key: pwm=0\nshort-press: pwm=0\non-held-2500ms: pwm=0\non-released: pwm=1\noff-held-3000ms: pwm=0\nafter-off/no-key: pwm=0\nnew-long-press: pwm=1\nSOURCE STRUCTURE + HOST MODEL ONLY; no board execution\n'
+stderr=''
+exit=0
+
+BEFORE_DIAG ['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\before_key_diagnostics.c']
+stdout='RANDOM_ENABLED=1 transitions=10000 bounds=PASS\nMODEL ONLY: validates envelope/interpolation, not firmware execution or physical safety\n'
+stderr=''
+exit=0
+
+MODIFIED ['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\power_check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\main\\neck_random.c']
+stdout='battery/no-key: pwm=0\nshort-press: pwm=0\non-held-2500ms: pwm=0\non-released: pwm=1\noff-held-3000ms: pwm=0\nafter-off/no-key: pwm=0\nnew-long-press: pwm=1\nSOURCE STRUCTURE + HOST MODEL ONLY; no board execution\n'
+stderr=''
+exit=0
+
+MODIFIED ['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\main\\neck_random.c']
+stdout='RANDOM_ENABLED=1 transitions=10000 bounds=PASS\nMODEL ONLY: validates envelope/interpolation, not firmware execution or physical safety\n'
+stderr=''
+exit=0
+
+['D:\\Espressif\\tools\\idf-git\\2.44.0\\bin\\bash.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\ROLLBACK.sh', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\restored.c']
+stdout=''
+stderr=''
+exit=0
+
+ROLLBACK ['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\power_check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\restored.c']
+stdout='battery/no-key: pwm=1\nshort-press: pwm=1\non-held-2500ms: pwm=1\non-released: pwm=1\noff-held-3000ms: pwm=1\nafter-off/no-key: pwm=1\nnew-long-press: pwm=1\nSOURCE STRUCTURE + HOST MODEL ONLY; no board execution\n'
+stderr=''
+exit=0
+
+ROLLBACK ['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\restored.c']
+stdout='RANDOM_ENABLED=0 transitions=0 bounds=PASS\nMODEL ONLY: validates envelope/interpolation, not firmware execution or physical safety\n'
+stderr=''
+exit=0
+
+Rollback hash equals original baseline. Modified source retains diagnostics. Host models only, not executed on hardware.
+
+LIVE DIAGNOSTIC: repeated KEY_DIAG standby GPIO12=0 held_ms=0; no successful power-on captured. Observation alone does not establish key physically held during capture or hardware voltage/current. No firmware changes.
+BASELINE ['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\power_check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\baseline.c'] stdout='battery/no-key: pwm=1\nshort-press: pwm=1\non-held-2500ms: pwm=1\non-released: pwm=1\noff-held-3000ms: pwm=1\nafter-off/no-key: pwm=1\nnew-long-press: pwm=1\nSOURCE STRUCTURE + HOST MODEL ONLY; no board execution\n' stderr='' exit=0
+MODIFIED ['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\power_check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\main\\neck_random.c'] stdout='battery/no-key: pwm=0\nshort-press: pwm=0\non-held-2500ms: pwm=0\non-released: pwm=1\noff-held-3000ms: pwm=0\nafter-off/no-key: pwm=0\nnew-long-press: pwm=1\nSOURCE STRUCTURE + HOST MODEL ONLY; no board execution\n' stderr='' exit=0
+ROLLBACK ['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\power_check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\restored.c'] stdout='battery/no-key: pwm=1\nshort-press: pwm=1\non-held-2500ms: pwm=1\non-released: pwm=1\noff-held-3000ms: pwm=1\nafter-off/no-key: pwm=1\nnew-long-press: pwm=1\nSOURCE STRUCTURE + HOST MODEL ONLY; no board execution\n' stderr='' exit=0
+CORRECTION: final capture contained GPIO12=1 held_ms=1000/2000, hold accepted at 46985ms, latch ready then release-wait GPIO12=1; followed by USB read error and TG1WDT_SYS_RST. No Power-on authorized/PWM configured observed. Failure before servo-enable; root cause unknown, not proof of supply issue. Earlier interim summary only described initial standby, superseded by this completed capture.
+
+
+AUTOSTART_DIAG_V3: AUTO_START_DIAGNOSTIC=1 bypasses wait_for_power_on, release wait, 5-second center hold and software key shutdown. GPIO12/21/11 definitions unchanged. GPIO21 latch and GPIO11 power-enable retained; movement envelope unchanged. Built successfully BUILD_EXIT=0 in verification/build_autostart.log. NOT flashed, hardware behavior of this version unverified. Before snapshot: verification/before_autostart.c.
+
+BASELINE ['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\power_check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\baseline.c']
+stdout='battery/no-key: pwm=1\nshort-press: pwm=1\non-held-2500ms: pwm=1\non-released: pwm=1\noff-held-3000ms: pwm=1\nafter-off/no-key: pwm=1\nnew-long-press: pwm=1\nSOURCE STRUCTURE + HOST MODEL ONLY; no board execution\n'
+stderr=''
+exit=0
+
+BASELINE ['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\baseline.c']
+stdout='RANDOM_ENABLED=0 transitions=0 bounds=PASS\nMODEL ONLY: validates envelope/interpolation, not firmware execution or physical safety\n'
+stderr=''
+exit=0
+
+BEFORE_AUTOSTART ['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\power_check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\before_autostart.c']
+stdout='battery/no-key: pwm=0\nshort-press: pwm=0\non-held-2500ms: pwm=0\non-released: pwm=1\noff-held-3000ms: pwm=0\nafter-off/no-key: pwm=0\nnew-long-press: pwm=1\nSOURCE STRUCTURE + HOST MODEL ONLY; no board execution\n'
+stderr=''
+exit=0
+
+BEFORE_AUTOSTART ['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\before_autostart.c']
+stdout='RANDOM_ENABLED=1 transitions=10000 bounds=PASS\nMODEL ONLY: validates envelope/interpolation, not firmware execution or physical safety\n'
+stderr=''
+exit=0
+
+MODIFIED ['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\power_check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\main\\neck_random.c']
+stdout='battery/no-key: pwm=1\nshort-press: pwm=1\non-held-2500ms: pwm=1\non-released: pwm=1\noff-held-3000ms: pwm=1\nafter-off/no-key: pwm=1\nnew-long-press: pwm=1\nSOURCE STRUCTURE + HOST MODEL ONLY; no board execution\n'
+stderr=''
+exit=0
+
+MODIFIED ['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\main\\neck_random.c']
+stdout='RANDOM_ENABLED=1 transitions=10000 bounds=PASS\nMODEL ONLY: validates envelope/interpolation, not firmware execution or physical safety\n'
+stderr=''
+exit=0
+
+ROLLBACK ['D:\\Espressif\\tools\\idf-git\\2.44.0\\bin\\bash.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\ROLLBACK.sh', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\restored.c'] stdout='' stderr='' exit=0
+
+ROLLBACK ['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\power_check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\restored.c']
+stdout='battery/no-key: pwm=1\nshort-press: pwm=1\non-held-2500ms: pwm=1\non-released: pwm=1\noff-held-3000ms: pwm=1\nafter-off/no-key: pwm=1\nnew-long-press: pwm=1\nSOURCE STRUCTURE + HOST MODEL ONLY; no board execution\n'
+stderr=''
+exit=0
+
+ROLLBACK ['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\restored.c']
+stdout='RANDOM_ENABLED=0 transitions=0 bounds=PASS\nMODEL ONLY: validates envelope/interpolation, not firmware execution or physical safety\n'
+stderr=''
+exit=0
+
+ROLLBACK SHA256=290c4f6b767c460d0bd3561601aeded241b8d17ae320df3e4aa9f497609b58a4 equals original baseline. Modified source retained. Host models only; not execution of firmware.
+
+Unified DIFF reconstruction PASS.
+
+AUTOSTART LIVE FOLLOW-UP: passive COM8 read captured multiple changing from/target/duration messages. Software random motion loop is progressing. This is not a measurement of physical PWM waveform, servo rail or actual position. Source unmodified.
+
+['D:\\Espressif\\tools\\idf-git\\2.44.0\\bin\\bash.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\ROLLBACK.sh', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\restored.c'] stdout='' stderr='' exit=0
+
+BASELINE ['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\power_check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\baseline.c'] stdout='battery/no-key: pwm=1\nshort-press: pwm=1\non-held-2500ms: pwm=1\non-released: pwm=1\noff-held-3000ms: pwm=1\nafter-off/no-key: pwm=1\nnew-long-press: pwm=1\nSOURCE STRUCTURE + HOST MODEL ONLY; no board execution\n' stderr='' exit=0
+
+MODIFIED ['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\power_check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\main\\neck_random.c'] stdout='battery/no-key: pwm=1\nshort-press: pwm=1\non-held-2500ms: pwm=1\non-released: pwm=1\noff-held-3000ms: pwm=1\nafter-off/no-key: pwm=1\nnew-long-press: pwm=1\nSOURCE STRUCTURE + HOST MODEL ONLY; no board execution\n' stderr='' exit=0
+
+ROLLBACK ['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\power_check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\restored.c'] stdout='battery/no-key: pwm=1\nshort-press: pwm=1\non-held-2500ms: pwm=1\non-released: pwm=1\noff-held-3000ms: pwm=1\nafter-off/no-key: pwm=1\nnew-long-press: pwm=1\nSOURCE STRUCTURE + HOST MODEL ONLY; no board execution\n' stderr='' exit=0
+
+AMPLITUDE_V4: changed YAW_MIN/MAX 1230/1390 ->1150/1470, PITCH_MIN/MAX 1610/1690 ->1580/1720, yaw random amplitude20..80 ->80..160, pitch10..40 ->35..70. Center, GPIO, 100us/s peak limit and autostart unchanged. Build log verification/build_amplitude_v4.log BUILD_EXIT=0. NOT FLASHED. Before snapshot verification/before_amplitude_v4.c.
+
+BASELINE ['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\baseline.c']
+stdout='RANDOM_ENABLED=0 transitions=0 bounds=PASS\nMODEL ONLY: validates envelope/interpolation, not firmware execution or physical safety\n'
+stderr=''
+exit=0
+
+BASELINE ['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\power_check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\baseline.c']
+stdout='battery/no-key: pwm=1\nshort-press: pwm=1\non-held-2500ms: pwm=1\non-released: pwm=1\noff-held-3000ms: pwm=1\nafter-off/no-key: pwm=1\nnew-long-press: pwm=1\nSOURCE STRUCTURE + HOST MODEL ONLY; no board execution\n'
+stderr=''
+exit=0
+
+BEFORE_AMPLITUDE ['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\before_amplitude_v4.c']
+stdout='RANDOM_ENABLED=1 transitions=10000 bounds=PASS\nMODEL ONLY: validates envelope/interpolation, not firmware execution or physical safety\n'
+stderr=''
+exit=0
+
+BEFORE_AMPLITUDE ['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\power_check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\before_amplitude_v4.c']
+stdout='battery/no-key: pwm=1\nshort-press: pwm=1\non-held-2500ms: pwm=1\non-released: pwm=1\noff-held-3000ms: pwm=1\nafter-off/no-key: pwm=1\nnew-long-press: pwm=1\nSOURCE STRUCTURE + HOST MODEL ONLY; no board execution\n'
+stderr=''
+exit=0
+
+MODIFIED ['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\main\\neck_random.c']
+stdout='RANDOM_ENABLED=1 transitions=10000 bounds=PASS\nMODEL ONLY: validates envelope/interpolation, not firmware execution or physical safety\n'
+stderr=''
+exit=0
+
+MODIFIED ['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\power_check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\main\\neck_random.c']
+stdout='battery/no-key: pwm=1\nshort-press: pwm=1\non-held-2500ms: pwm=1\non-released: pwm=1\noff-held-3000ms: pwm=1\nafter-off/no-key: pwm=1\nnew-long-press: pwm=1\nSOURCE STRUCTURE + HOST MODEL ONLY; no board execution\n'
+stderr=''
+exit=0
+
+['D:\\Espressif\\tools\\idf-git\\2.44.0\\bin\\bash.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\ROLLBACK.sh', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\restored.c'] stdout='' stderr='' exit=0
+
+ROLLBACK ['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\restored.c']
+stdout='RANDOM_ENABLED=0 transitions=0 bounds=PASS\nMODEL ONLY: validates envelope/interpolation, not firmware execution or physical safety\n'
+stderr=''
+exit=0
+
+ROLLBACK ['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\power_check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\restored.c']
+stdout='battery/no-key: pwm=1\nshort-press: pwm=1\non-held-2500ms: pwm=1\non-released: pwm=1\noff-held-3000ms: pwm=1\nafter-off/no-key: pwm=1\nnew-long-press: pwm=1\nSOURCE STRUCTURE + HOST MODEL ONLY; no board execution\n'
+stderr=''
+exit=0
+
+Rollback SHA256=290c4f6b767c460d0bd3561601aeded241b8d17ae320df3e4aa9f497609b58a4 matches original baseline. Modified file retains V4. All behavioral checks are host models, not actual hardware.
+
+Exhaustive configured amplitude endpoint/diagonal bounds check PASS.
+
+DIFF reconstruction PASS.
+
+SWEEP_V5: replaced random business with detached single-servo full-range test, GPIO13 only, 500..2500us step5us every20ms, center1500 at startup then endpoints alternating. GPIO14 signal LOW, GPIO21/11 supply controls retained. key ignored. Disconnect neck linkage before flashing. Register readback logs are not physical measurements. Build verification/build_sweep_v5.log BUILD_EXIT=0. NOT FLASHED. Prior source preserved as verification/before_single_servo_sweep.c.
+
+BASELINE ['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\sweep_check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\baseline.c']
+stdout='LEGACY model: RANDOM_ENABLED=0; full-range sweep absent\nHOST MODEL/SOURCE CHECK ONLY; no real waveform/servo verification\n'
+stderr=''
+exit=0
+
+MODIFIED ['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\sweep_check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\main\\neck_random.c']
+stdout='BENCH_SWEEP model: GPIO=13 endpoints=[500, 2500, 500, 2500, 500] steps=1800 bounds=PASS\nHOST MODEL/SOURCE CHECK ONLY; no real waveform/servo verification\n'
+stderr=''
+exit=0
+
+['D:\\Espressif\\tools\\idf-git\\2.44.0\\bin\\bash.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\ROLLBACK.sh', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\restored.c']
+stdout=''
+stderr=''
+exit=0
+
+ROLLBACK ['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\sweep_check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\restored.c']
+stdout='LEGACY model: RANDOM_ENABLED=0; full-range sweep absent\nHOST MODEL/SOURCE CHECK ONLY; no real waveform/servo verification\n'
+stderr=''
+exit=0
+
+Rollback hash=290c4f6b767c460d0bd3561601aeded241b8d17ae320df3e4aa9f497609b58a4 equals original baseline. Modified sweep source not changed by separate-copy rollback.
+
+Unified DIFF reconstruction PASS.
+
+DUAL_SWEEP_V6: user confirmed GPIO13 single-servo V5 physically cycles; this does NOT establish all earlier random firmware or dual-load supply is correct. Added GPIO14/channel1, GPIO13/channel0 retained; independent channels with common 50Hz timer, both same pulse. Full-range detached bench only. Build verification/build_dual_sweep_v6.log BUILD_EXIT=0. NOT FLASHED, GPIO14/dual operation not yet physically verified. Previous single source verification/before_dual_servo_sweep.c SHA256 8782d2fb5584df15995305b31643953de1778b0bd08bb6ee9fed4ed7b2bb0f0c. Changed symbols: TEST_SERVO2_GPIO, SERVO_COUNT, servo_pins, servo_channels, set_pulse, app_main channel setup.
+
+BASELINE ['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\sweep_check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\baseline.c']
+stdout='LEGACY model: RANDOM_ENABLED=0; full-range sweep absent\nHOST MODEL/SOURCE CHECK ONLY; no real waveform/servo verification\n'
+stderr=''
+exit=0
+
+BEFORE_DUAL ['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\sweep_check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\before_dual_servo_sweep.c']
+stdout='BENCH_SWEEP model: GPIO=13 endpoints=[500, 2500, 500, 2500, 500] steps=1800 bounds=PASS\nHOST MODEL/SOURCE CHECK ONLY; no real waveform/servo verification\n'
+stderr=''
+exit=0
+
+MODIFIED ['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\sweep_check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\main\\neck_random.c']
+stdout='DUAL_SOURCE_MAPPING: GPIO13/channel0 GPIO14/channel1 PASS\nBENCH_SWEEP model: GPIO=13 endpoints=[500, 2500, 500, 2500, 500] steps=1800 bounds=PASS\nHOST MODEL/SOURCE CHECK ONLY; no real waveform/servo verification\n'
+stderr=''
+exit=0
+
+['D:\\Espressif\\tools\\idf-git\\2.44.0\\bin\\bash.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\ROLLBACK.sh', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\restored.c']
+stdout=''
+stderr=''
+exit=0
+
+ROLLBACK ['python', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\sweep_check.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\restored.c']
+stdout='LEGACY model: RANDOM_ENABLED=0; full-range sweep absent\nHOST MODEL/SOURCE CHECK ONLY; no real waveform/servo verification\n'
+stderr=''
+exit=0
+
+Restored SHA256=290c4f6b767c460d0bd3561601aeded241b8d17ae320df3e4aa9f497609b58a4 equals original baseline. Modified dual source retained; rollback script restores original HOLD baseline, NOT previous single-servo program.
+
+DIFF reconstruction PASS. Host models/source checks only; no real waveform/current/position measurement.
