@@ -1,0 +1,97 @@
+Neck motion isolated candidate; no board flashing or hardware measurement.
+original=D:\Desktop\XQ_project\neck_random_s3\main\neck_random.c
+original_sha256=652b6d5cafc33e852ac160bb57994116a55e9910b47ab24050ee37b5ccb74597
+
+BASELINE
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3'
+command=['D:\\Espressif\\tools\\python\\python.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\check_motion.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\main\\neck_random.c', '--seed', '0x5eed1234', '--moves', '20000']
+stdout='HOST MODEL moves=20000 seed=0x5eed1234 endpoint_holds=20000 center_holds=2879 axis_center_crossing_strokes=7605 explicit_interior_holds=0\nhold_ms=400..1400 median_ms=900 holds_ge_450ms=18972 max_endpoint_load=1.000 max_theoretical_speed_ratio=1.000\nPASS source/host model + envelope and theoretical speed checks; not hardware or firmware execution\n'
+stderr=''
+exit=0
+candidate_sha256=f5e3cd1ff8920a0356a20d6471d8c01a66331136b9e9dd1ae84048cdd577d266
+changed=random_target() destination/dwell, move_duration() tempo, app_main() endpoint hold branch; move_to(), limits/clamp, pins, PWM, key sequence untouched
+
+MODIFIED
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3'
+command=['D:\\Espressif\\tools\\python\\python.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\check_motion.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\neck_random.c', '--seed', '0x5eed1234', '--moves', '20000']
+stdout=''
+stderr='Traceback (most recent call last):\n  File "D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\check_motion.py", line 148, in <module>\n    assert all(80 <= ms <= 180 or 450 <= ms <= 900 for ms in positive)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n'
+exit=1
+
+RETRY: previous command output above; adjusted host model extraction to distinguish a dwell probability draw from dwell duration.
+original=D:\Desktop\XQ_project\neck_random_s3\main\neck_random.c
+original_sha256=652b6d5cafc33e852ac160bb57994116a55e9910b47ab24050ee37b5ccb74597
+
+BASELINE
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3'
+command=['D:\\Espressif\\tools\\python\\python.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\check_motion.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\main\\neck_random.c', '--seed', '0x5eed1234', '--moves', '20000']
+stdout='HOST MODEL moves=20000 seed=0x5eed1234 endpoint_holds=20000 center_holds=2879 axis_center_crossing_strokes=7605 explicit_interior_holds=0\nhold_ms=400..1400 median_ms=900 holds_ge_450ms=18972 max_endpoint_load=1.000 max_theoretical_speed_ratio=1.000\nPASS source/host model + envelope and theoretical speed checks; not hardware or firmware execution\n'
+stderr=''
+exit=0
+candidate_sha256=f5e3cd1ff8920a0356a20d6471d8c01a66331136b9e9dd1ae84048cdd577d266
+changed=random_target() destination/dwell, move_duration() tempo, app_main() endpoint hold branch; move_to(), limits/clamp, pins, PWM, key sequence untouched
+
+MODIFIED
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3'
+command=['D:\\Espressif\\tools\\python\\python.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\check_motion.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\neck_random.c', '--seed', '0x5eed1234', '--moves', '20000']
+stdout='HOST MODEL moves=20000 seed=0x5eed1234 endpoint_holds=10785 center_holds=0 axis_center_crossing_strokes=17946 explicit_interior_holds=0\nhold_ms=0..900 median_ms=88 holds_ge_450ms=1749 max_endpoint_load=0.896 max_theoretical_speed_ratio=1.000\nPASS source/host model + envelope and theoretical speed checks; not hardware or firmware execution\n'
+stderr=''
+exit=0
+
+ROLLBACK SCRIPT
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\check_2rn6xmhb'
+command=['D:\\Git\\bin\\bash.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\ROLLBACK.sh', 'neck_random.c']
+stdout=''
+stderr='      0 [main] bash (41900) D:\\Git\\bin\\..\\usr\\bin\\bash.exe: *** fatal error - NtCreateDirectoryObject(\\BaseNamedObjects\\msys-2.0S5-9d45cb7009983b2a): 0xC0000022\n'
+exit=3221225794
+
+RETRY: previous command output above. If the failure was in the MODIFIED model, the dwell-probability parser has been corrected. If MSYS bash could not start, rerun with locally approved sandbox escalation.
+original=D:\Desktop\XQ_project\neck_random_s3\main\neck_random.c
+original_sha256=652b6d5cafc33e852ac160bb57994116a55e9910b47ab24050ee37b5ccb74597
+
+BASELINE
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3'
+command=['D:\\Espressif\\tools\\python\\python.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\check_motion.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\main\\neck_random.c', '--seed', '0x5eed1234', '--moves', '20000']
+stdout='HOST MODEL moves=20000 seed=0x5eed1234 endpoint_holds=20000 center_holds=2879 axis_center_crossing_strokes=7605 explicit_interior_holds=0\nhold_ms=400..1400 median_ms=900 holds_ge_450ms=18972 max_endpoint_load=1.000 max_theoretical_speed_ratio=1.000\nPASS source/host model + envelope and theoretical speed checks; not hardware or firmware execution\n'
+stderr=''
+exit=0
+candidate_sha256=f5e3cd1ff8920a0356a20d6471d8c01a66331136b9e9dd1ae84048cdd577d266
+changed=random_target() destination/dwell, move_duration() tempo, app_main() endpoint hold branch; move_to(), limits/clamp, pins, PWM, key sequence untouched
+
+MODIFIED
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3'
+command=['D:\\Espressif\\tools\\python\\python.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\check_motion.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\neck_random.c', '--seed', '0x5eed1234', '--moves', '20000']
+stdout='HOST MODEL moves=20000 seed=0x5eed1234 endpoint_holds=10785 center_holds=0 axis_center_crossing_strokes=17946 explicit_interior_holds=0\nhold_ms=0..900 median_ms=88 holds_ge_450ms=1749 max_endpoint_load=0.896 max_theoretical_speed_ratio=1.000\nPASS source/host model + envelope and theoretical speed checks; not hardware or firmware execution\n'
+stderr=''
+exit=0
+
+ROLLBACK SCRIPT
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\check_5xfokcq0'
+command=['D:\\Git\\bin\\bash.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\ROLLBACK.sh', 'neck_random.c']
+stdout=''
+stderr=''
+exit=0
+rollback_sha256=652b6d5cafc33e852ac160bb57994116a55e9910b47ab24050ee37b5ccb74597
+
+ROLLBACK
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3'
+command=['D:\\Espressif\\tools\\python\\python.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\check_motion.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\check_5xfokcq0\\neck_random.c', '--seed', '0x5eed1234', '--moves', '20000']
+stdout='HOST MODEL moves=20000 seed=0x5eed1234 endpoint_holds=20000 center_holds=2879 axis_center_crossing_strokes=7605 explicit_interior_holds=0\nhold_ms=400..1400 median_ms=900 holds_ge_450ms=18972 max_endpoint_load=1.000 max_theoretical_speed_ratio=1.000\nPASS source/host model + envelope and theoretical speed checks; not hardware or firmware execution\n'
+stderr=''
+exit=0
+
+PATCH REAPPLY
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\check_5xfokcq0'
+command=['D:\\Git\\cmd\\git.EXE', '-c', 'core.whitespace=cr-at-eol', 'apply', '--no-index', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\DIFF.patch']
+stdout=''
+stderr=''
+exit=0
+
+ESP32-S3 CROSS-COMPILE C SOURCE
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3\\build'
+command='D:\\Espressif\\tools\\xtensa-esp-elf\\esp-13.2.0_20240530\\xtensa-esp-elf\\bin\\xtensa-esp32s3-elf-gcc.exe -DESP_PLATFORM -DIDF_VER=\\"v5.3.2-dirty\\" -DSOC_MMU_PAGE_SIZE=CONFIG_MMU_PAGE_SIZE -DSOC_XTAL_FREQ_MHZ=CONFIG_XTAL_FREQ -D_GLIBCXX_HAVE_POSIX_SEMAPHORE -D_GLIBCXX_USE_POSIX_SEMAPHORE -D_GNU_SOURCE -D_POSIX_READER_WRITER_LOCKS -ID:/Desktop/XQ_project/neck_random_s3/build/config -ID:/Desktop/XQ_project/neck_random_s3/main -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/newlib/platform_include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/freertos/config/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/freertos/config/include/freertos -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/freertos/config/xtensa/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/freertos/FreeRTOS-Kernel/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/freertos/FreeRTOS-Kernel/portable/xtensa/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/freertos/FreeRTOS-Kernel/portable/xtensa/include/freertos -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/freertos/esp_additions/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_hw_support/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_hw_support/include/soc -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_hw_support/include/soc/esp32s3 -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_hw_support/dma/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_hw_support/ldo/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_hw_support/port/esp32s3/. -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_hw_support/port/esp32s3/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/heap/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/log/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/soc/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/soc/esp32s3 -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/soc/esp32s3/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/hal/platform_port/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/hal/esp32s3/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/hal/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_rom/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_rom/include/esp32s3 -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_rom/esp32s3 -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_common/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_system/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_system/port/soc -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_system/port/include/private -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/xtensa/esp32s3/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/xtensa/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/xtensa/deprecated_include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/lwip/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/lwip/include/apps -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/lwip/include/apps/sntp -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/lwip/lwip/src/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/lwip/port/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/lwip/port/freertos/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/lwip/port/esp32xx/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/lwip/port/esp32xx/include/arch -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/lwip/port/esp32xx/include/sys -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/driver/deprecated -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/driver/i2c/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/driver/touch_sensor/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/driver/twai/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/driver/touch_sensor/esp32s3/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_pm/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_ringbuf/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_driver_gpio/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_driver_pcnt/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_driver_gptimer/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_driver_spi/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_driver_mcpwm/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_driver_ana_cmpr/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_driver_i2s/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_driver_sdmmc/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/sdmmc/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_driver_sdspi/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_driver_sdio/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_driver_dac/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_driver_rmt/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_driver_tsens/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_driver_sdm/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_driver_i2c/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_driver_uart/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/vfs/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_driver_ledc/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_driver_parlio/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_driver_usb_serial_jtag/include -ID:/Espressif/frameworks/esp-idf-v5.3.2/components/esp_timer/include -mlongcalls  -fno-builtin-memcpy -fno-builtin-memset -fno-builtin-bzero -fno-builtin-stpcpy -fno-builtin-strncpy -fdiagnostics-color=always -ffunction-sections -fdata-sections -Wall -Werror=all -Wno-error=unused-function -Wno-error=unused-variable -Wno-error=unused-but-set-variable -Wno-error=deprecated-declarations -Wextra -Wno-unused-parameter -Wno-sign-compare -Wno-enum-conversion -gdwarf-4 -ggdb -Og -fno-shrink-wrap -fmacro-prefix-map=D:/Desktop/XQ_project/neck_random_s3=. -fmacro-prefix-map=D:/Espressif/frameworks/esp-idf-v5.3.2=/IDF -fstrict-volatile-bitfields -fno-jump-tables -fno-tree-switch-conversion -std=gnu17 -Wno-old-style-declaration -o "D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\check_5xfokcq0\\neck_random.obj" -c "D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\neck_random.c"'
+stdout=''
+stderr=''
+exit=0
+cross_compile_object_bytes=70948
+PASS patch reconstruction, standalone rollback, same restored model output, original source unchanged; compiled translation unit only, not linked firmware.
