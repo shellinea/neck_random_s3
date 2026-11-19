@@ -1,0 +1,110 @@
+--- a/neck_random.c
++++ b/neck_random.c
+@@ -47,7 +47,17 @@
+ #define UPDATE_MS 20
+ #define PWM_HZ 50
+ #define PWM_BITS 14
+-static const char *TAG="NECK_RANDOM_V8";
++/* Action amplitudes are per-side permille of the existing safe envelope. */
++#define STROKE_AMP_MIN 550
++#define STROKE_AMP_MAX 780
++#define ACCENT_MIN 0
++#define ACCENT_MAX 120
++#define LONG_HOLD_AMP 700
++#define TEMPO_MIN_PCT 80
++#define TEMPO_MAX_PCT 100
++#define MOVE_MIN_MS 1100
++_Static_assert(STROKE_AMP_MAX+ACCENT_MAX<=900,"stroke headroom");
++static const char *TAG="NECK_SMOOTH_TRIAL";
+ static const gpio_num_t servo_pins[SERVO_COUNT]={13,14};
+ static const ledc_channel_t servo_channels[SERVO_COUNT]={LEDC_CHANNEL_0,LEDC_CHANNEL_1};
+ typedef struct { int yaw; int pitch; } position_t;
+@@ -105,29 +115,28 @@
+         }
+     }
+ }
+-static position_t random_target(position_t current) {
+-    static const int dx[8]={-1,1,0,0,-1,1,-1,1};
+-    static const int dy[8]={0,0,-1,1,-1,-1,1,1};
+-    for(int attempt=0;attempt<16;attempt++) {
+-        position_t p={YAW_CENTER_US,PITCH_CENTER_US};
+-        if(random_range(0,5)!=0) { /* about one in six candidates is center */
+-            int dir=random_range(0,7);
+-            int ys=dx[dir]?random_range(350,1000):0;
+-            int ps=dy[dir]?random_range(350,1000):0;
+-            if(dx[dir] && dy[dir]) {
+-                ys=random_range(350,650); ps=random_range(350,650);
+-                int sum=ys+ps;
+-                if(sum>1000) { ys=ys*1000/sum; ps=ps*1000/sum; }
+-            }
+-            p.yaw+=dx[dir]*yaw_span(dx[dir])*ys/1000;
+-            p.pitch+=dy[dir]*pitch_span(dy[dir])*ps/1000;
+-        }
+-        p=constrain(p);
+-        /* Avoid an invisible repeat at the same location. */
+-        if(abs(p.yaw-current.yaw)>=40 || abs(p.pitch-current.pitch)>=20) return p;
+-    }
+-    position_t fallback={current.yaw>=YAW_CENTER_US?YAW_MIN_US:YAW_MAX_US,PITCH_CENTER_US};
+-    return fallback;
++static position_t random_target(position_t current,unsigned *hold_ms) {
++    /* Give each stroke one intent and a small answering motion on the other axis. */
++    const bool yaw_leads=random_range(0,3)!=0;
++    const int offset=yaw_leads?current.yaw-YAW_CENTER_US:current.pitch-PITCH_CENTER_US;
++    const int span=yaw_leads?yaw_span(offset):pitch_span(offset);
++    /* From a reached extreme of the leading axis, sweep through center to the other side. */
++    const int sign=abs(offset)*2>=span?(offset<0?1:-1):(random_range(0,1)?1:-1);
++    const int amp=random_range(STROKE_AMP_MIN,STROKE_AMP_MAX);
++    const int accent_sign=random_range(0,1)?1:-1;
++    const int accent=random_range(ACCENT_MIN,ACCENT_MAX);
++    position_t p={YAW_CENTER_US,PITCH_CENTER_US};
++    if(yaw_leads) {
++        p.yaw+=sign*yaw_span(sign)*amp/1000;
++        p.pitch+=accent_sign*pitch_span(accent_sign)*accent/1000;
++    } else {
++        p.pitch+=sign*pitch_span(sign)*amp/1000;
++        p.yaw+=accent_sign*yaw_span(accent_sign)*accent/1000;
++    }
++    /* Long dwell is a rare accent, not a rule tied to the mechanical end stop. */
++    if(amp>=LONG_HOLD_AMP && random_range(0,3)==0) *hold_ms=random_range(450,900);
++    else *hold_ms=random_range(0,1)?random_range(80,180):0;
++    return constrain(p);
+ }
+ /* All motion writes and key servicing run in the same FreeRTOS main task. */
+ static bool shutdown_armed;
+@@ -181,10 +190,13 @@
+     }
+ }
+ static int move_duration(position_t from,position_t to) {
+-    /* Quintic smoothstep peak derivative=1.875; obey per-axis speed caps. */
+-    int y=(abs(to.yaw-from.yaw)*1875+YAW_SPEED_US_S-1)/YAW_SPEED_US_S;
+-    int p=(abs(to.pitch-from.pitch)*1875+PITCH_SPEED_US_S-1)/PITCH_SPEED_US_S;
+-    int duration=random_range(1500,2800);
++    /* Quintic peak derivative=1.875. Pick one speed scale, never change it mid-stroke. */
++    const int tempo=random_range(TEMPO_MIN_PCT,TEMPO_MAX_PCT);
++    const int yaw_cap_pct=YAW_SPEED_US_S*tempo;
++    const int pitch_cap_pct=PITCH_SPEED_US_S*tempo;
++    const int y=(abs(to.yaw-from.yaw)*187500+yaw_cap_pct-1)/yaw_cap_pct;
++    const int p=(abs(to.pitch-from.pitch)*187500+pitch_cap_pct-1)/pitch_cap_pct;
++    int duration=MOVE_MIN_MS;
+     if(duration<y) duration=y;
+     if(duration<p) duration=p;
+     return duration;
+@@ -269,13 +281,14 @@
+         output(current,1);
+         bool running=run_wait(600);
+         while(running) {
+-            position_t target=random_target(current);
++            unsigned hold_ms;
++            position_t target=random_target(current,&hold_ms);
+             int duration=move_duration(current,target);
+-            ESP_LOGI(TAG,"move from=%d,%d target=%d,%d duration_ms=%d",
+-                current.yaw,current.pitch,target.yaw,target.pitch,duration);
++            ESP_LOGI(TAG,"stroke from=%d,%d target=%d,%d duration_ms=%d hold_ms=%u",
++                current.yaw,current.pitch,target.yaw,target.pitch,duration,hold_ms);
+             if(!move_to(current,target,duration)) break;
+             current=target; /* Last commanded position, NOT actual feedback. */
+-            running=run_wait(random_range(400,1400));
++            running=run_wait(hold_ms);
+         }
+         home_and_standby();
+     }

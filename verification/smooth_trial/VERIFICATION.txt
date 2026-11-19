@@ -95,3 +95,166 @@ stderr=''
 exit=0
 cross_compile_object_bytes=70948
 PASS patch reconstruction, standalone rollback, same restored model output, original source unchanged; compiled translation unit only, not linked firmware.
+
+ACTIVATION active=D:\Desktop\XQ_project\neck_random_s3\main\neck_random.c sha_before=652b6d5cafc33e852ac160bb57994116a55e9910b47ab24050ee37b5ccb74597
+
+ACTIVATION BASELINE
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3'
+command=['D:\\Espressif\\tools\\python\\python.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\check_motion.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\main\\neck_random.c', '--seed', '0x5eed1234', '--moves', '20000']
+stdout='HOST MODEL moves=20000 seed=0x5eed1234 endpoint_holds=20000 center_holds=2879 axis_center_crossing_strokes=7605 explicit_interior_holds=0\nhold_ms=400..1400 median_ms=900 holds_ge_450ms=18972 max_endpoint_load=1.000 max_theoretical_speed_ratio=1.000\nPASS source/host model + envelope and theoretical speed checks; not hardware or firmware execution\n'
+stderr=''
+exit=0
+ACTIVE sha_after=f5e3cd1ff8920a0356a20d6471d8c01a66331136b9e9dd1ae84048cdd577d266; ORIGINAL BACKUP sha=652b6d5cafc33e852ac160bb57994116a55e9910b47ab24050ee37b5ccb74597
+
+ACTIVATION MODIFIED
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3'
+command=['D:\\Espressif\\tools\\python\\python.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\check_motion.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\main\\neck_random.c', '--seed', '0x5eed1234', '--moves', '20000']
+stdout='HOST MODEL moves=20000 seed=0x5eed1234 endpoint_holds=10785 center_holds=0 axis_center_crossing_strokes=17946 explicit_interior_holds=0\nhold_ms=0..900 median_ms=88 holds_ge_450ms=1749 max_endpoint_load=0.896 max_theoretical_speed_ratio=1.000\nPASS source/host model + envelope and theoretical speed checks; not hardware or firmware execution\n'
+stderr=''
+exit=0
+
+ACTIVATION ROLLBACK SCRIPT
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\activate_check_l7r70euh'
+command=['D:\\Git\\bin\\bash.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\ROLLBACK.sh', 'neck_random.c']
+stdout=''
+stderr=''
+exit=0
+RESTORED sha=652b6d5cafc33e852ac160bb57994116a55e9910b47ab24050ee37b5ccb74597
+
+ACTIVATION ROLLBACK
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3'
+command=['D:\\Espressif\\tools\\python\\python.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\check_motion.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\activate_check_l7r70euh\\neck_random.c', '--seed', '0x5eed1234', '--moves', '20000']
+stdout='HOST MODEL moves=20000 seed=0x5eed1234 endpoint_holds=20000 center_holds=2879 axis_center_crossing_strokes=7605 explicit_interior_holds=0\nhold_ms=400..1400 median_ms=900 holds_ge_450ms=18972 max_endpoint_load=1.000 max_theoretical_speed_ratio=1.000\nPASS source/host model + envelope and theoretical speed checks; not hardware or firmware execution\n'
+stderr=''
+exit=0
+
+ACTIVATION PATCH REAPPLY
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\activate_check_l7r70euh'
+command=['D:\\Git\\cmd\\git.EXE', '-c', 'core.whitespace=cr-at-eol', 'apply', '--no-index', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\DIFF.patch']
+stdout=''
+stderr=''
+exit=0
+
+PROJECT BUILD (ESP-IDF 5.3.2, combined stdout/stderr in linked logs)
+command=D:/Espressif/tools/ninja/1.12.1/ninja.exe -C build
+state=restricted environment; ccache missing from PATH
+merged_stdout_stderr=D:\Desktop\XQ_project\neck_random_s3\verification\smooth_trial\build_active.log
+exit=-1073741819
+command=D:/Espressif/tools/ninja/1.12.1/ninja.exe -C build -j 2
+state=ccache on PATH, CCACHE_DISABLE=1; restricted environment prevented child launch
+merged_stdout_stderr=D:\Desktop\XQ_project\neck_random_s3\verification\smooth_trial\build_retry.log
+exit=1
+command=D:/Espressif/tools/ninja/1.12.1/ninja.exe -C build -j 2
+state=same settings, approved local build outside filesystem sandbox
+merged_stdout_stderr=D:\Desktop\XQ_project\neck_random_s3\verification\smooth_trial\build_verified.log
+exit=0
+firmware=D:\Desktop\XQ_project\neck_random_s3\build\neck_random_s3.bin
+bytes=224464
+sha256=2853ec76e00f2999a44158456019ae269889b5f58bb8d905eb22359b40f87ac7
+ESP image magic and active motion log tag found. Not flashed.
+
+MONITOR ACTIONS | plan_action(1..5), monitor_byte(), move_segment(), app_main(); active=D:\Desktop\XQ_project\neck_random_s3\main\neck_random.c
+baseline_sha256=f5e3cd1ff8920a0356a20d6471d8c01a66331136b9e9dd1ae84048cdd577d266
+modified_sha256=f28180d99134af92fbd5f11b692da25a7377228df49faf245ab9c2b56d2cadb1
+
+MONITOR BASELINE
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3'
+command=['D:\\Espressif\\tools\\python\\python.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\check_action_keys.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\main\\neck_random.c', '--seed', '0x5eed1234', '--moves', '20000']
+stdout='HOST MODEL moves=20000 seed=0x5eed1234 endpoint_holds=10785 center_holds=0 axis_center_crossing_strokes=17946 explicit_interior_holds=0\nhold_ms=0..900 median_ms=88 holds_ge_450ms=1749 max_endpoint_load=0.896 max_theoretical_speed_ratio=1.000\nPASS source/host model + envelope and theoretical speed checks; not hardware or firmware execution\nBASE C SOURCE: automatic strokes; no 1..5 serial input\n'
+stderr=''
+exit=0
+
+MONITOR MODIFIED CANDIDATE
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3'
+command=['D:\\Espressif\\tools\\python\\python.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\check_action_keys.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\neck_random.c', '--seed', '0x5eed1234', '--moves', '20000']
+stdout="host_clang_command=['D:\\\\Espressif\\\\tools\\\\esp-clang\\\\16.0.1-fe4f10a809\\\\esp-clang\\\\bin\\\\clang.exe', '--target=x86_64-pc-windows-msvc', '-O2', '-fno-builtin', '-nostdlib', '-fuse-ld=lld', '-shared', '-Wl,/noentry', 'D:\\\\Desktop\\\\XQ_project\\\\neck_random_s3\\\\verification\\\\smooth_trial\\\\tmplipq7vae\\\\actions_host.c', '-o', 'D:\\\\Desktop\\\\XQ_project\\\\neck_random_s3\\\\verification\\\\smooth_trial\\\\tmplipq7vae\\\\actions_host.dll'] exit=0 stdout='' stderr=''\nHOST C: 20000 actions, all 5 keys x 2 speeds, max sampled load=0.989, speed bounds PASS\nHOST C: UART/USB read stubs, no queued standby command, ignored Enter, s/f, 160ms brake and restart from current pose, physical shutdown priority PASS\n"
+stderr=''
+exit=0
+
+MONITOR ROLLBACK SCRIPT
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\monitor_check_czj2qc2h'
+command=['D:\\Git\\bin\\bash.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\ROLLBACK.sh', 'neck_random.c']
+stdout=''
+stderr=''
+exit=0
+rollback_sha256=f5e3cd1ff8920a0356a20d6471d8c01a66331136b9e9dd1ae84048cdd577d266
+
+MONITOR ROLLBACK
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3'
+command=['D:\\Espressif\\tools\\python\\python.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\check_action_keys.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\monitor_check_czj2qc2h\\neck_random.c', '--seed', '0x5eed1234', '--moves', '20000']
+stdout='HOST MODEL moves=20000 seed=0x5eed1234 endpoint_holds=10785 center_holds=0 axis_center_crossing_strokes=17946 explicit_interior_holds=0\nhold_ms=0..900 median_ms=88 holds_ge_450ms=1749 max_endpoint_load=0.896 max_theoretical_speed_ratio=1.000\nPASS source/host model + envelope and theoretical speed checks; not hardware or firmware execution\nBASE C SOURCE: automatic strokes; no 1..5 serial input\n'
+stderr=''
+exit=0
+
+MONITOR PATCH REAPPLY
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\monitor_check_czj2qc2h'
+command=['D:\\Git\\cmd\\git.EXE', '-c', 'core.whitespace=cr-at-eol', 'apply', '--no-index', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\DIFF.patch']
+stdout=''
+stderr=''
+exit=0
+MONITOR ACTIVE sha256=f28180d99134af92fbd5f11b692da25a7377228df49faf245ab9c2b56d2cadb1; no random autoplay configured.
+
+MONITOR ESP-IDF BUILD
+command=D:/Espressif/tools/ninja/1.12.1/ninja.exe -C build -j 2
+merged_stdout_stderr=D:\Desktop\XQ_project\neck_random_s3\verification\smooth_trial\build_monitor_actions.log
+exit=0
+firmware=D:\Desktop\XQ_project\neck_random_s3\build\neck_random_s3.bin
+bytes=226576
+sha256=26c64916cd06f1f3129a9a1da5f6d7cd82a980941ff8d33d87a000c90392ebe0
+ESP image magic, action tag and READY prompt verified; no board flashed or hardware tested.
+
+DIFF lint: full git diff --check flagged blank unified-diff context at line 17 (exit 2). A trial stripping the context marker failed Git apply as corrupt patch (exit 128); retained the canonical patch that already reapplied byte-for-byte.
+
+AUTO DEMO TRANSACTION active=D:\Desktop\XQ_project\neck_random_s3\main\neck_random.c
+changed=plan_action(), pick_auto_action(), app_main() auto-dispatch; existing servo bounds retained
+baseline_sha256=f28180d99134af92fbd5f11b692da25a7377228df49faf245ab9c2b56d2cadb1
+candidate_sha256=2b2b1d2d2c70a80f982c4c0fdf8e7f0c9db33ee34ddc062ef7ea7f1c75910663
+
+AUTO DEMO BASELINE
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3'
+command=['D:\\Espressif\\tools\\python\\python.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\check_auto_demo.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\main\\neck_random.c', '--seed', '0x5eed1234', '--moves', '20000']
+stdout='HOST C: manual input sequence; no autoplay; 20000 actions seed=0x5eed1234; planned counts=[3972, 4094, 3965, 3972, 3997]; large yaw strokes (>=350us)=15027; center endpoints (excluding nod return)=0\nHOST C: all 5 actions x 2 speeds, envelopes and sampled speed limits PASS; maximum load=0.984\nHOST C: simulated Monitor and power key PASS; no serial device or board connected\n'
+stderr=''
+exit=0
+
+AUTO DEMO MODIFIED CANDIDATE
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3'
+command=['D:\\Espressif\\tools\\python\\python.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\check_auto_demo.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\neck_random.c', '--seed', '0x5eed1234', '--moves', '20000']
+stdout='HOST C: automatic selector; 20000 actions seed=0x5eed1234; planned counts=[3733, 3216, 3418, 1187, 2355, 3036, 2053, 1002]; large yaw strokes (>=350us)=15573; center endpoints (excluding nod return)=0\nHOST C: all 8 actions x 2 speeds, envelopes and sampled speed limits PASS; maximum load=0.984\nHOST C: simulated Monitor and power key PASS; no serial device or board connected\nHOST C: broad-template actions=11189/20000; randomized fast=9830/20000; no exact repeats, no successive edge sweeps, at most two broad actions in a row\n'
+stderr=''
+exit=0
+
+AUTO DEMO ROLLBACK SCRIPT
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\auto_demo_check_fbcup103'
+command=['D:\\Git\\bin\\bash.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\ROLLBACK.sh', 'neck_random.c']
+stdout=''
+stderr=''
+exit=0
+rollback_sha256=f28180d99134af92fbd5f11b692da25a7377228df49faf245ab9c2b56d2cadb1
+
+AUTO DEMO ROLLBACK
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3'
+command=['D:\\Espressif\\tools\\python\\python.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\check_auto_demo.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\auto_demo_check_fbcup103\\neck_random.c', '--seed', '0x5eed1234', '--moves', '20000']
+stdout='HOST C: manual input sequence; no autoplay; 20000 actions seed=0x5eed1234; planned counts=[3972, 4094, 3965, 3972, 3997]; large yaw strokes (>=350us)=15027; center endpoints (excluding nod return)=0\nHOST C: all 5 actions x 2 speeds, envelopes and sampled speed limits PASS; maximum load=0.984\nHOST C: simulated Monitor and power key PASS; no serial device or board connected\n'
+stderr=''
+exit=0
+
+AUTO DEMO PATCH REAPPLY
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\auto_demo_check_fbcup103'
+command=['D:\\Git\\cmd\\git.EXE', '-c', 'core.whitespace=cr-at-eol', 'apply', '--no-index', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\DIFF.patch']
+stdout=''
+stderr=''
+exit=0
+AUTO DEMO ACTIVE sha256=2b2b1d2d2c70a80f982c4c0fdf8e7f0c9db33ee34ddc062ef7ea7f1c75910663; five-key baseline archived.
+
+AUTO DEMO ESP-IDF BUILD
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3'
+command=['D:\\Espressif\\tools\\ninja\\1.12.1\\ninja.exe', '-C', 'build', '-j', '2']
+stdout='ninja: Entering directory `build\'\n[1/9] Performing build step for \'bootloader\'\n[1/1] C:\\WINDOWS\\system32\\cmd.exe /C "cd /D D:\\Desktop\\XQ_project\\neck_random_s3\\build\\bootloader\\esp-idf\\esptool_py && D:\\Espressif\\python_env\\idf5.3_py3.11_env\\Scripts\\python.exe D:/Espressif/frameworks/esp-idf-v5.3.2/components/partition_table/check_sizes.py --offset 0x8000 bootloader 0x0 D:/Desktop/XQ_project/neck_random_s3/build/bootloader/bootloader.bin"\n\nBootloader binary size 0x5490 bytes. 0x2b70 bytes (34%) free.\n\n\n[2/9] No install step for \'bootloader\'\n[3/9] Completed \'bootloader\'\n[4/9] Building C object esp-idf/main/CMakeFiles/__idf_main.dir/neck_random.c.obj\n[5/9] Linking C static library esp-idf\\main\\libmain.a\n[6/9] Generating ld/sections.ld\n[7/9] Linking CXX executable neck_random_s3.elf\n[8/9] Generating binary image from built executable\nesptool.py v4.12.0\n\nCreating esp32s3 image...\n\nMerged 2 ELF sections\n\nSuccessfully created esp32s3 image.\n\nGenerated D:/Desktop/XQ_project/neck_random_s3/build/neck_random_s3.bin\n[9/9] C:\\WINDOWS\\system32\\cmd.exe /C "cd /D D:\\Desktop\\XQ_project\\neck_random_s3\\build\\esp-idf\\esptool_py && D:\\Espressif\\python_env\\idf5.3_py3.11_env\\Scripts\\python.exe D:/Espressif/frameworks/esp-idf-v5.3.2/components/partition_table/check_sizes.py --offset 0x8000 partition --type app D:/Desktop/XQ_project/neck_random_s3/build/partition_table/partition-table.bin D:/Desktop/XQ_project/neck_random_s3/build/neck_random_s3.bin"\nneck_random_s3.bin binary size 0x37890 bytes. Smallest app partition is 0x100000 bytes. 0xc8770 bytes (78%) free.\n\n'
+stderr=''
+exit=0
+firmware=D:\Desktop\XQ_project\neck_random_s3\build\neck_random_s3.bin
+bytes=227472
+sha256=770f24489d5a50a7577a144c0cd3214f360cc86a7b8b9aff0efdae5eccf24dee
+build transcript=D:\Desktop\XQ_project\neck_random_s3\verification\smooth_trial\build_auto_demo.log
+No serial access or flashing attempted.

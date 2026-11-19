@@ -47,6 +47,10 @@ def verify(label, path):
 
 
 original_bytes = original.read_bytes()
+if (folder / 'before_action_keys.c').exists():
+    raise SystemExit('This historical trial is superseded; do not regenerate the current four-role set.')
+if sha(original_bytes) != '652b6d5cafc33e852ac160bb57994116a55e9910b47ab24050ee37b5ccb74597':
+    raise SystemExit('Trial generator requires the original V8 source; refusing to overwrite rollback baseline.')
 if not report.exists():
     report.write_text('Neck motion isolated candidate; no board flashing or hardware measurement.\n', encoding='utf-8')
 else:

@@ -2,14 +2,16 @@
 #include <stdbool.h>
 #include <stdlib.h>
 #include <math.h>
+#include <fcntl.h>
+#include <unistd.h>
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "driver/gpio.h"
 #include "driver/ledc.h"
 #include "esp_log.h"
 #include "esp_system.h"
-#include "esp_random.h"
 #include "esp_timer.h"
+#include "esp_random.h"
 
 /* Independent neck random business; proven V6 GPIO/PWM setup retained.
  * Old source: D:/xiaoquan-master/components/qmsd_motor/
@@ -21,8 +23,6 @@
  * Shutdown commands center, waits1500ms, stops PWM and servo supply.
  * Logical standby keeps GPIO21 HIGH so S3 can detect the next press.
  */
-#define NECK_RANDOM_MODE 1
-#define KEY_POWER_MODE 1
 #define BOARD_POWER_WAKEUP_PIN 12
 #define POWER_ON_HOLD_MS 3000
 #define POWER_OFF_HOLD_MS 5000
@@ -42,31 +42,25 @@
 #define YAW_MAX_US (YAW_OLD_MAX_US - LIMIT_MARGIN_US)
 #define PITCH_MIN_US (PITCH_OLD_MIN_US + LIMIT_MARGIN_US)
 #define PITCH_MAX_US (PITCH_OLD_MAX_US - LIMIT_MARGIN_US)
-#define YAW_SPEED_US_S 220
-#define PITCH_SPEED_US_S 90
+#define YAW_SLOW_US_S 145
+#define YAW_FAST_US_S 220
+#define PITCH_SLOW_US_S 60
+#define PITCH_FAST_US_S 90
 #define UPDATE_MS 20
 #define PWM_HZ 50
 #define PWM_BITS 14
-static const char *TAG="NECK_RANDOM_V8";
+#define MOVE_MIN_MS 400
+#define BRAKE_MS 160
+#define ACTION_COUNT 8U
+static const char *TAG="NECK_AUTO_DEMO";
 static const gpio_num_t servo_pins[SERVO_COUNT]={13,14};
 static const ledc_channel_t servo_channels[SERVO_COUNT]={LEDC_CHANNEL_0,LEDC_CHANNEL_1};
 typedef struct { int yaw; int pitch; } position_t;
-static uint32_t random_state;
-
-/* xorshift32; seeded once from hardware RNG, not cryptographic. */
-static uint32_t random_next(void) {
-    uint32_t x=random_state;
-    x^=x<<13; x^=x>>17; x^=x<<5;
-    random_state=x;
-    return x;
-}
-static uint32_t random_range(uint32_t lo,uint32_t hi) {
-    uint32_t n=hi-lo+1;
-    uint32_t threshold=(uint32_t)(-n)%n;
-    uint32_t x;
-    do { x=random_next(); } while(x<threshold);
-    return lo+x%n;
-}
+typedef enum { LINE, ARC, LATE_PITCH } path_t;
+typedef struct { position_t to; path_t path; int bow_us; int duration_ms; } segment_t;
+typedef struct { segment_t seg[2]; unsigned count, hold_ms; const char *name; } action_t;
+typedef struct { unsigned pending; bool fast; } monitor_t;
+typedef enum { FINISHED, REPLACED, SHUTDOWN } motion_result_t;
 static int clamp(int x,int lo,int hi) { return x<lo?lo:x>hi?hi:x; }
 static int yaw_span(int offset) {
     return offset<0?YAW_CENTER_US-YAW_MIN_US:YAW_MAX_US-YAW_CENTER_US;
@@ -105,29 +99,163 @@ static void output(position_t p,int report) {
         }
     }
 }
-static position_t random_target(position_t current) {
-    static const int dx[8]={-1,1,0,0,-1,1,-1,1};
-    static const int dy[8]={0,0,-1,1,-1,-1,1,1};
-    for(int attempt=0;attempt<16;attempt++) {
-        position_t p={YAW_CENTER_US,PITCH_CENTER_US};
-        if(random_range(0,5)!=0) { /* about one in six candidates is center */
-            int dir=random_range(0,7);
-            int ys=dx[dir]?random_range(350,1000):0;
-            int ps=dy[dir]?random_range(350,1000):0;
-            if(dx[dir] && dy[dir]) {
-                ys=random_range(350,650); ps=random_range(350,650);
-                int sum=ys+ps;
-                if(sum>1000) { ys=ys*1000/sum; ps=ps*1000/sum; }
-            }
-            p.yaw+=dx[dir]*yaw_span(dx[dir])*ys/1000;
-            p.pitch+=dy[dir]*pitch_span(dy[dir])*ps/1000;
-        }
-        p=constrain(p);
-        /* Avoid an invisible repeat at the same location. */
-        if(abs(p.yaw-current.yaw)>=40 || abs(p.pitch-current.pitch)>=20) return p;
+static bool inside(position_t p) {
+    position_t bounded=constrain(p);
+    return bounded.yaw==p.yaw && bounded.pitch==p.pitch;
+}
+static int pitch_room(int yaw,int sign) {
+    int y=yaw-YAW_CENTER_US, span=yaw_span(y);
+    return pitch_span(sign)*(span-abs(y))/span;
+}
+static int min_duration(int delta,int speed) { return (delta*1875+speed-1)/speed; }
+static segment_t plan_segment(position_t from,position_t to,path_t path,int yaw_speed,int pitch_speed) {
+    segment_t s={.to=constrain(to),.path=path};
+    int pd=abs(s.to.pitch-from.pitch);
+    if(path==ARC) {
+        /* Quadratic Bezier control point inside the convex envelope. */
+        int mid_yaw=(from.yaw+s.to.yaw)/2;
+        int mid_pitch=(from.pitch+s.to.pitch)/2;
+        int lower=PITCH_CENTER_US-pitch_room(mid_yaw,-1);
+        s.bow_us=clamp((mid_pitch-lower-2)/2,0,35);
+        pd+=4*s.bow_us;  /* Conservative pitch derivative bound. */
+    } else if(path==LATE_PITCH) {
+        /* During the first 30% pitch is fixed; only bound the remaining box. */
+        int yaw_at_follow=from.yaw+(int)lroundf((s.to.yaw-from.yaw)*0.16308f);
+        position_t a={yaw_at_follow,s.to.pitch},b={s.to.yaw,from.pitch};
+        if(!inside(a) || !inside(b)) s.path=LINE;
+        else pd=(10*pd+6)/7;  /* Pitch runs over the final 70%. */
     }
-    position_t fallback={current.yaw>=YAW_CENTER_US?YAW_MIN_US:YAW_MAX_US,PITCH_CENTER_US};
-    return fallback;
+    int y=min_duration(abs(s.to.yaw-from.yaw),yaw_speed);
+    int p=min_duration(pd,pitch_speed);
+    s.duration_ms=y>p?y:p;
+    if(s.duration_ms<MOVE_MIN_MS) s.duration_ms=MOVE_MIN_MS;
+    return s;
+}
+static action_t plan_action(unsigned key,position_t from,bool fast) {
+    int ys=fast?YAW_FAST_US_S:YAW_SLOW_US_S,ps=fast?PITCH_FAST_US_S:PITCH_SLOW_US_S;
+    bool high=from.yaw<=YAW_CENTER_US;
+    action_t a={.count=1};
+    switch(key) {
+    case 1:
+        a.name="wide_scan";
+        a.seg[0]=plan_segment(from,(position_t){high?1690:1010,PITCH_CENTER_US},LINE,ys,ps);
+        break;
+    case 2: {
+        /* After a wide scan, settle inward on the same side, not a full reversal. */
+        bool side=abs(from.yaw-YAW_CENTER_US)>=280?!high:high;
+        a.name="look_and_hold"; a.hold_ms=700;
+        a.seg[0]=plan_segment(from,(position_t){side?1580:1120,side?1660:1640},LINE,ys,ps);
+        break;
+    }
+    case 3:
+        a.name="arc_scan";
+        a.seg[0]=plan_segment(from,(position_t){high?1620:1080,PITCH_CENTER_US},ARC,ys,ps);
+        break;
+    case 4: {
+        position_t dip=from;
+        int lo=PITCH_CENTER_US-pitch_room(from.yaw,-1)+2;
+        int hi=PITCH_CENTER_US+pitch_room(from.yaw,1)-2;
+        int down=clamp(from.pitch-lo,0,36),up=clamp(hi-from.pitch,0,36);
+        dip.pitch+=down<12 && up>down?up:-down;
+        a.name="single_nod"; a.count=2;
+        a.seg[0]=plan_segment(from,dip,LINE,ys,ps);
+        a.seg[1]=plan_segment(dip,from,LINE,ys,ps*2/3);
+        break;
+    }
+    case 5:
+        a.name="turn_then_pitch"; a.hold_ms=450;
+        a.seg[0]=plan_segment(from,(position_t){high?1590:1110,1670},LATE_PITCH,ys,ps);
+        break;
+    case 6:
+        /* A single broad diagonal with a lower landing, not a dip then a turn. */
+        a.name="downward_cross_sweep";
+        a.seg[0]=plan_segment(from,(position_t){high?1600:1100,1600},LINE,ys,ps);
+        break;
+    case 7:
+        /* Inward only as much as needed to leave room for a visibly deeper pitch. */
+        a.name="deep_pitch_inspect"; a.hold_ms=650;
+        a.seg[0]=plan_segment(from,(position_t){clamp(from.yaw,1240,1460),1540},LINE,ys,ps);
+        break;
+    case 8: {
+        position_t edge={high?1680:1020,PITCH_CENTER_US};
+        position_t look={high?1560:1140,1640};
+        a.name="wide_sweep_recheck"; a.count=2; a.hold_ms=350;
+        a.seg[0]=plan_segment(from,edge,LINE,ys,ps);
+        /* The only middle deceleration is the actual reversal; no dwell here. */
+        a.seg[1]=plan_segment(edge,look,LINE,ys,ps);
+        break;
+    }
+    default: a.count=0; break;
+    }
+    return a;
+}
+static bool broad_action(unsigned id) { return id==1 || id==3 || id==6 || id==8; }
+static bool edge_action(unsigned id) { return id==1 || id==8; }
+static unsigned pick_auto_action(position_t current,unsigned last,unsigned broad_run,uint32_t ticket) {
+    /* Weight the action, not individual coordinates. Reweight only eligible clips. */
+    static const unsigned base[ACTION_COUNT]={26,10,20,5,7,18,6,8};
+    unsigned weight[ACTION_COUNT],total=0;
+    for(unsigned id=1;id<=ACTION_COUNT;id++) {
+        bool skip=id==last || (last==0 && !broad_action(id)) ||
+            (broad_run>=2 && broad_action(id)) || (edge_action(last) && edge_action(id)) ||
+            (id==4 && abs(current.yaw-YAW_CENTER_US)>300) || (id==7 && current.pitch<=1580);
+        weight[id-1]=skip?0:base[id-1];
+        total+=weight[id-1];
+    }
+    unsigned slot=(ticket%100U)*total/100U;
+    for(unsigned id=1;id<=ACTION_COUNT;id++) {
+        unsigned w=weight[id-1];
+        if(slot<w) return id;
+        slot-=w;
+    }
+    return 2; /* Defensive fallback; the metadata above always leaves an eligible clip. */
+}
+static bool pick_auto_fast(bool last_fast,uint32_t ticket) { return ticket%100U<(last_fast?35U:62U); }
+static float unit(float t) { return t<0.0f?0.0f:t>1.0f?1.0f:t; }
+static float ease(float t) { return t*t*t*(10.0f+t*(-15.0f+6.0f*t)); }
+static position_t sample_segment(position_t from,segment_t s,float t) {
+    if(t>=1.0f) return s.to;
+    float e=ease(unit(t));
+    float pe=s.path==LATE_PITCH?ease(unit((t-0.3f)/0.7f)):e;
+    float bow=s.path==ARC?4.0f*s.bow_us*e*(1.0f-e):0.0f;
+    return (position_t){from.yaw+(int)lroundf((s.to.yaw-from.yaw)*e),
+                        from.pitch+(int)lroundf((s.to.pitch-from.pitch)*pe-bow)};
+}
+/* Integral of a smooth phase-speed ramp from 1 to 0 over BRAKE_MS. */
+static float brake_elapsed(float since_ms) {
+    float u=unit(since_ms/BRAKE_MS);
+    return BRAKE_MS*(u-u*u*u+0.5f*u*u*u*u);
+}
+static bool monitor_byte(monitor_t *m,unsigned char ch) {
+    if(ch>='1' && ch<='0'+ACTION_COUNT) m->pending=(unsigned)(ch-'0');
+    else if(ch=='f' || ch=='F') { m->fast=true; return true; }
+    else if(ch=='s' || ch=='S') { m->fast=false; return true; }
+    return false;
+}
+#define STR_INNER(x) #x
+#define STR(x) STR_INNER(x)
+static int monitor_fds[2]={-1,-1};
+static void open_monitor(void) {
+#if CONFIG_ESP_CONSOLE_UART
+    monitor_fds[0]=open("/dev/uart/" STR(CONFIG_ESP_CONSOLE_UART_NUM),O_RDONLY|O_NONBLOCK);
+#elif CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG
+    monitor_fds[0]=open("/dev/usbserjtag",O_RDONLY|O_NONBLOCK);
+#endif
+#if CONFIG_ESP_CONSOLE_SECONDARY_USB_SERIAL_JTAG
+    /* IDF 5.3.2 maps the USB device here; composite stdin is UART-only. */
+    monitor_fds[1]=open("/dev/secondary",O_RDONLY|O_NONBLOCK);
+#endif
+    ESP_LOGI(TAG,"monitor input: primary=%d usb_secondary=%d",monitor_fds[0],monitor_fds[1]);
+}
+static void poll_monitor(monitor_t *m) {
+    unsigned char bytes[16];
+    bool tempo_changed=false;
+    for(unsigned i=0;i<sizeof(monitor_fds)/sizeof(monitor_fds[0]);i++) {
+        if(monitor_fds[i]<0) continue;
+        ssize_t n=read(monitor_fds[i],bytes,sizeof(bytes));
+        if(m) for(ssize_t j=0;j<n;j++) if(monitor_byte(m,bytes[j])) tempo_changed=true;
+    }
+    if(tempo_changed) ESP_LOGI(TAG,"manual action speed=%s",m->fast?"FAST":"SLOW");
 }
 /* All motion writes and key servicing run in the same FreeRTOS main task. */
 static bool shutdown_armed;
@@ -154,6 +282,7 @@ static bool run_wait(unsigned ms) {
     int64_t end=esp_timer_get_time()+ms*1000LL;
     for(;;) {
         if(stop_requested()) return false;
+        poll_monitor(NULL); /* Discard keys while startup is settling. */
         if(esp_timer_get_time()>=end) return true;
         vTaskDelay(pdMS_TO_TICKS(10));
     }
@@ -163,6 +292,7 @@ static void wait_for_start(void) {
     int64_t pressed_since=-1,next_log=0;
     int last=-1;
     for(;;) {
+        poll_monitor(NULL); /* Standby must not queue servo motion. */
         int64_t now=esp_timer_get_time();
         int key=gpio_get_level(BOARD_POWER_WAKEUP_PIN);
         if(key) { if(pressed_since<0) pressed_since=now; }
@@ -180,31 +310,25 @@ static void wait_for_start(void) {
         vTaskDelay(pdMS_TO_TICKS(10));
     }
 }
-static int move_duration(position_t from,position_t to) {
-    /* Quintic smoothstep peak derivative=1.875; obey per-axis speed caps. */
-    int y=(abs(to.yaw-from.yaw)*1875+YAW_SPEED_US_S-1)/YAW_SPEED_US_S;
-    int p=(abs(to.pitch-from.pitch)*1875+PITCH_SPEED_US_S-1)/PITCH_SPEED_US_S;
-    int duration=random_range(1500,2800);
-    if(duration<y) duration=y;
-    if(duration<p) duration=p;
-    return duration;
-}
-static bool move_to(position_t from,position_t to,int duration_ms) {
+static motion_result_t move_segment(position_t *current,segment_t s,monitor_t *m) {
+    position_t from=*current;
     int64_t start=esp_timer_get_time();
+    int64_t brake=-1;
     TickType_t wake=xTaskGetTickCount();
     for(;;) {
-        if(stop_requested()) return false;
-        float t=(esp_timer_get_time()-start)/(duration_ms*1000.0f);
-        if(t>=1.0f) break;
-        float e=t*t*t*(10.0f+t*(-15.0f+6.0f*t));
-        position_t p={from.yaw+(int)lroundf((to.yaw-from.yaw)*e),
-                      from.pitch+(int)lroundf((to.pitch-from.pitch)*e)};
-        output(p,0);
+        if(stop_requested()) return SHUTDOWN;
+        poll_monitor(m);
+        int64_t now=esp_timer_get_time();
+        if(m->pending && brake<0) brake=now;
+        float elapsed=(now-start)/1000.0f;
+        if(brake>=0) elapsed=(brake-start)/1000.0f+brake_elapsed((now-brake)/1000.0f);
+        float t=elapsed/s.duration_ms;
+        *current=constrain(sample_segment(from,s,t));
+        if(t>=1.0f) { output(*current,1); return m->pending?REPLACED:FINISHED; }
+        output(*current,0);
+        if(brake>=0 && now-brake>=BRAKE_MS*1000LL) return REPLACED;
         vTaskDelayUntil(&wake,pdMS_TO_TICKS(UPDATE_MS));
     }
-    if(stop_requested()) return false;
-    output(to,1);
-    return true;
 }
 static void start_pwm(void) {
     ledc_timer_config_t timer={.speed_mode=LEDC_LOW_SPEED_MODE,
@@ -224,7 +348,7 @@ static void home_and_standby(void) {
     position_t center={YAW_CENTER_US,PITCH_CENTER_US};
     /* Immediate command, not position feedback; allow motor to physically settle. */
     output(center,1);
-    ESP_LOGW(TAG,"KEY hold5s: random interrupted; center command=%d,%d; settle_ms=%d",
+    ESP_LOGW(TAG,"KEY hold5s: action mode stopped; center command=%d,%d; settle_ms=%d",
         center.yaw,center.pitch,HOME_SETTLE_MS);
     vTaskDelay(pdMS_TO_TICKS(HOME_SETTLE_MS));
     for(int i=0;i<SERVO_COUNT;i++) {
@@ -260,22 +384,58 @@ void app_main(void) {
     ESP_ERROR_CHECK(gpio_set_level(BOARD_POWER_EN_PIN,1));
     ESP_ERROR_CHECK(gpio_set_direction(BOARD_POWER_EN_PIN,GPIO_MODE_OUTPUT));
     ESP_ERROR_CHECK(gpio_hold_en(BOARD_POWER_EN_PIN));
-    random_state=esp_random();
-    if(!random_state) random_state=0x9e3779b9U;
+    open_monitor();
     for(;;) {
         wait_for_start();
         start_pwm();
         position_t current={YAW_CENTER_US,PITCH_CENTER_US};
         output(current,1);
         bool running=run_wait(600);
+        monitor_t monitor={0};
+        int64_t hold_until=0;
+        unsigned last=0,broad_run=0;
+        bool last_auto_fast=false,auto_started=false;
+        if(running) ESP_LOGI(TAG,"AUTO READY: 8 weighted actions; 1-8 override | s/f manual speed");
         while(running) {
-            position_t target=random_target(current);
-            int duration=move_duration(current,target);
-            ESP_LOGI(TAG,"move from=%d,%d target=%d,%d duration_ms=%d",
-                current.yaw,current.pitch,target.yaw,target.pitch,duration);
-            if(!move_to(current,target,duration)) break;
-            current=target; /* Last commanded position, NOT actual feedback. */
-            running=run_wait(random_range(400,1400));
+            if(stop_requested()) break;
+            poll_monitor(&monitor);
+            bool manual=monitor.pending!=0;
+            if(!manual && esp_timer_get_time()<hold_until) {
+                vTaskDelay(pdMS_TO_TICKS(10));
+                continue;
+            }
+            unsigned id;
+            bool fast;
+            if(manual) {
+                id=monitor.pending;
+                fast=monitor.fast;
+            } else {
+                id=pick_auto_action(current,last,broad_run,esp_random()%100U);
+                fast=!auto_started || pick_auto_fast(last_auto_fast,esp_random()%100U);
+                auto_started=true;
+                last_auto_fast=fast;
+            }
+            broad_run=broad_action(id)?(broad_run<2?broad_run+1:2):0;
+            last=id;
+            monitor.pending=0;
+            hold_until=0;
+            action_t action=plan_action(id,current,fast);
+            ESP_LOGI(TAG,"%s action=%u %s speed=%s from=%d,%d hold_ms=%u",manual?"MANUAL":"AUTO",
+                id,action.name,fast?"FAST":"SLOW",current.yaw,current.pitch,action.hold_ms);
+            motion_result_t result=FINISHED;
+            for(unsigned i=0;i<action.count && result==FINISHED;i++) {
+                segment_t s=action.seg[i];
+                ESP_LOGI(TAG,"segment=%u target=%d,%d duration_ms=%d bow_us=%d",
+                    i+1,s.to.yaw,s.to.pitch,s.duration_ms,s.bow_us);
+                result=move_segment(&current,s,&monitor);
+            }
+            if(result==SHUTDOWN) break;
+            if(result==REPLACED) {
+                ESP_LOGI(TAG,"action=%u replaced at %d,%d",id,current.yaw,current.pitch);
+            } else {
+                ESP_LOGI(TAG,"action=%u complete at %d,%d",id,current.yaw,current.pitch);
+                if(action.hold_ms) hold_until=esp_timer_get_time()+action.hold_ms*1000LL;
+            }
         }
         home_and_standby();
     }
