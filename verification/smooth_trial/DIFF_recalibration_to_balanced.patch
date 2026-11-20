@@ -1,0 +1,353 @@
+--- a/neck_random.c
++++ b/neck_random.c
+@@ -42,20 +42,21 @@
+ #define YAW_MID_US_S 175
+ #define YAW_FAST_US_S 220
+ #define PITCH_SLOW_US_S 45
+-#define PITCH_MID_US_S 65
++#define PITCH_MID_US_S 70
+ #define PITCH_FAST_US_S 90
+-#define HOLD_SHORT_MS 150
++#define HOLD_SHORT_MS 200
+ #define HOLD_MID_MS 650
+-#define HOLD_LONG_MS 1500
++#define HOLD_LONG_MS 850
+ #define WIDE_YAW_US 350
+-#define PITCH_FEATURE_US 65
++#define CENTER_EVERY 5
++#define CENTER_HOLD_MS 300
+ #define UPDATE_MS 20
+ #define PWM_HZ 50
+ #define PWM_BITS 14
+ #define MOVE_MIN_MS 400
+ #define BRAKE_MS 160
+ #define ACTION_COUNT 8U
+-static const char *TAG="NECK_CALIBRATED";
++static const char *TAG="NECK_BALANCED";
+ static const gpio_num_t servo_pins[SERVO_COUNT]={13,14};
+ static const ledc_channel_t servo_channels[SERVO_COUNT]={LEDC_CHANNEL_0,LEDC_CHANNEL_1};
+ typedef struct { int yaw; int pitch; } position_t;
+@@ -64,6 +65,10 @@
+ typedef struct { position_t to; path_t path; int bow_us; int duration_ms; } segment_t;
+ typedef struct { segment_t seg[2]; unsigned count, hold_ms; const char *name; } action_t;
+ typedef struct { unsigned pending; tempo_t tempo; unsigned hold_ms; } monitor_t;
++typedef struct {
++    unsigned slot, horizontal_mask, down_slot;
++    uint8_t horizontal[2], upper[3], lower[3];
++} schedule_t;
+ typedef enum { FINISHED, REPLACED, SHUTDOWN } motion_result_t;
+ static int clamp(int x,int lo,int hi) { return x<lo?lo:x>hi?hi:x; }
+ static int yaw_span(int offset) {
+@@ -107,23 +112,12 @@
+     position_t bounded=constrain(p);
+     return bounded.yaw==p.yaw && bounded.pitch==p.pitch;
+ }
+-static int pitch_room(int yaw,int sign) {
+-    int y=yaw-YAW_CENTER_US, span=yaw_span(y);
+-    return pitch_span(sign)*(span-abs(y))/span;
+-}
+ static int min_duration(int delta,int speed) { return (delta*1875+speed-1)/speed; }
+ static segment_t plan_segment(position_t from,position_t to,path_t path,int yaw_speed,int pitch_speed) {
+     segment_t s={.to=constrain(to),.path=path};
+     int yd=abs(s.to.yaw-from.yaw);
+     int pd=abs(s.to.pitch-from.pitch);
+-    if(path==ARC) {
+-        /* Quadratic Bezier control point inside the convex envelope. */
+-        int mid_yaw=(from.yaw+s.to.yaw)/2;
+-        int mid_pitch=(from.pitch+s.to.pitch)/2;
+-        int lower=PITCH_CENTER_US-pitch_room(mid_yaw,-1);
+-        s.bow_us=clamp((mid_pitch-lower-2)/2,0,75);
+-        pd+=4*s.bow_us;  /* Conservative pitch derivative bound. */
+-    } else if(path==LATE_PITCH) {
++    if(path==LATE_PITCH) {
+         /* During the first 30% pitch is fixed; only bound the remaining box. */
+         int yaw_at_follow=from.yaw+(int)lroundf((s.to.yaw-from.yaw)*0.16308f);
+         position_t a={yaw_at_follow,s.to.pitch},b={s.to.yaw,from.pitch};
+@@ -141,60 +135,60 @@
+     if(s.duration_ms<MOVE_MIN_MS) s.duration_ms=MOVE_MIN_MS;
+     return s;
+ }
++static bool upper_direction(unsigned id) { return id>=3 && id<=5; }
++/* Pure pitch keeps yaw when possible, otherwise only retracts within the same side. */
++static int yaw_for_pitch(int yaw,int pitch) {
++    int y=yaw-YAW_CENTER_US,p=pitch-PITCH_CENTER_US;
++    int ps=pitch_span(p);
++    int room=yaw_span(y)*clamp(ps-abs(p)-6,0,ps)/ps;
++    return YAW_CENTER_US+(y<0?-1:1)*clamp(abs(y),0,room);
++}
+ static action_t plan_action(unsigned key,position_t from,tempo_t tempo) {
+     static const int yaw_speeds[]={YAW_SLOW_US_S,YAW_MID_US_S,YAW_FAST_US_S};
+     static const int pitch_speeds[]={PITCH_SLOW_US_S,PITCH_MID_US_S,PITCH_FAST_US_S};
++    if(upper_direction(key) && tempo==TEMPO_SLOW) tempo=TEMPO_MID;
+     const int ys=yaw_speeds[tempo],ps=pitch_speeds[tempo];
+-    bool cross_high=from.yaw<YAW_CENTER_US,stay_high=from.yaw>YAW_CENTER_US;
+     action_t a={.count=1};
++    position_t to={YAW_CENTER_US,PITCH_CENTER_US};
++    path_t path=LINE;
+     switch(key) {
+     case 1:
+-        a.name="wide_scan";
+-        a.seg[0]=plan_segment(from,(position_t){cross_high?1695:1050,PITCH_CENTER_US},LINE,ys,ps);
+-        break;
+-    case 2: {
+-        int yaw=clamp(stay_high?1580:1320,from.yaw-280,from.yaw+280);
+-        a.name="same_side_look";
+-        a.seg[0]=plan_segment(from,(position_t){yaw,1835},LINE,ys,ps);
+-        break;
+-    }
++        a.name="left_level";
++        to.yaw=abs(from.yaw-1310)<35?1360:1310;
++        break;
++    case 2:
++        a.name="right_level";
++        to.yaw=abs(from.yaw-1690)<35?1640:1690;
++        break;
+     case 3:
+-        a.name="arc_scan";
+-        a.seg[0]=plan_segment(from,(position_t){cross_high?1650:1150,PITCH_CENTER_US},ARC,ys,ps);
+-        break;
+-    case 4: {
+-        position_t dip=from;
+-        int lo=PITCH_CENTER_US-pitch_room(from.yaw,-1)+3;
+-        dip.pitch-=clamp(from.pitch-lo,0,85);
+-        a.name="single_nod"; a.count=2;
+-        a.seg[0]=plan_segment(from,dip,LINE,ys,ps);
+-        a.seg[1]=plan_segment(dip,from,LINE,ys,ps*2/3);
+-        break;
+-    }
++        a.name="look_up";
++        to.pitch=abs(from.pitch-1990)<20?1945:1990;
++        to.yaw=yaw_for_pitch(from.yaw,to.pitch);
++        break;
++    case 4:
++        a.name="look_up_left"; to=(position_t){1390,1920}; path=LATE_YAW;
++        if(abs(from.yaw-to.yaw)<20 && abs(from.pitch-to.pitch)<20) to=(position_t){1415,1950};
++        break;
+     case 5:
+-        a.name="same_side_look_up";
+-        a.seg[0]=plan_segment(from,(position_t){stay_high?1560:1360,1970},LATE_YAW,ys,ps);
++        a.name="look_up_right"; to=(position_t){1610,1920}; path=LATE_YAW;
++        if(abs(from.yaw-to.yaw)<20 && abs(from.pitch-to.pitch)<20) to=(position_t){1585,1950};
+         break;
+     case 6:
+-        a.name="same_side_look_down";
+-        a.seg[0]=plan_segment(from,(position_t){stay_high?1570:1340,1680},LATE_PITCH,ys,ps);
++        a.name="look_down";
++        to.pitch=abs(from.pitch-1710)<20?1740:1710;
++        to.yaw=yaw_for_pitch(from.yaw,to.pitch);
+         break;
+     case 7:
+-        /* Inward only as much as needed to leave room for a visibly deeper pitch. */
+-        a.name="deep_pitch_inspect";
+-        a.seg[0]=plan_segment(from,(position_t){stay_high?1534:1420,1645},LINE,ys,ps);
+-        break;
+-    case 8: {
+-        position_t edge={cross_high?1680:1080,PITCH_CENTER_US};
+-        position_t look={cross_high?1620:1210,1820};
+-        a.name="wide_sweep_recheck"; a.count=2;
+-        a.seg[0]=plan_segment(from,edge,LINE,ys,ps);
+-        /* The only middle deceleration is the actual reversal; no dwell here. */
+-        a.seg[1]=plan_segment(edge,look,LINE,ys,ps);
+-        break;
+-    }
+-    default: a.count=0; break;
+-    }
++        a.name="look_down_left"; to=(position_t){1400,1725};
++        if(abs(from.yaw-to.yaw)<20 && abs(from.pitch-to.pitch)<20) to=(position_t){1425,1750};
++        break;
++    case 8:
++        a.name="look_down_right"; to=(position_t){1600,1725};
++        if(abs(from.yaw-to.yaw)<20 && abs(from.pitch-to.pitch)<20) to=(position_t){1575,1750};
++        break;
++    default: a.count=0; return a;
++    }
++    a.seg[0]=plan_segment(from,to,path,ys,ps);
+     return a;
+ }
+ static int action_yaw_span(position_t from,action_t a) {
+@@ -206,55 +200,77 @@
+     }
+     return hi-lo;
+ }
+-static int action_pitch_span(position_t from,action_t a) {
+-    int lo=from.pitch,hi=from.pitch;
+-    for(unsigned i=0;i<a.count;i++) {
+-        int p=a.seg[i].to.pitch;
+-        if(p<lo) lo=p;
+-        if(p>hi) hi=p;
+-    }
+-    return hi-lo;
+-}
+-static bool pitch_feature(unsigned id,position_t from,action_t a) {
+-    return id>=4 && id<=7 && action_pitch_span(from,a)>=PITCH_FEATURE_US && action_yaw_span(from,a)<WIDE_YAW_US;
+-}
+-static unsigned pick_auto_action(position_t current,unsigned last,bool last_wide,unsigned since_pitch,uint32_t ticket) {
+-    static const unsigned base[ACTION_COUNT]={12,13,8,14,16,15,16,6};
+-    unsigned weight[ACTION_COUNT]={0},preferred[ACTION_COUNT]={0},total=0,pref_total=0;
+-    for(unsigned id=1;id<=ACTION_COUNT;id++) {
+-        if(id==last) continue;
+-        action_t a=plan_action(id,current,TEMPO_MID);
+-        int yaw=action_yaw_span(current,a),pitch=action_pitch_span(current,a);
+-        bool wide=yaw>=WIDE_YAW_US,feature=pitch_feature(id,current,a);
+-        if((last_wide && wide) || (yaw<20 && pitch<20) || (id>=4 && id<=7 && !feature)) continue;
+-        weight[id-1]=base[id-1];
+-        if(last==0?wide:feature) { preferred[id-1]=base[id-1]; pref_total+=preferred[id-1]; }
+-        total+=weight[id-1];
+-    }
+-    bool prefer=(last==0 || last_wide || since_pitch>=2) && pref_total>0;
+-    if(prefer) total=pref_total;
+-    unsigned slot=(ticket%100U)*total/100U;
+-    for(unsigned id=1;id<=ACTION_COUNT;id++) {
+-        unsigned w=prefer?preferred[id-1]:weight[id-1];
+-        if(slot<w) return id;
+-        slot-=w;
+-    }
+-    return 2; /* Bounded same-side observation if no gesture is eligible. */
+-}
+-static tempo_t pick_auto_tempo(unsigned id,bool wide,uint32_t ticket) {
++static action_t plan_scheduled_action(unsigned id,position_t from,tempo_t tempo,bool last_wide) {
++    action_t a=plan_action(id,from,tempo);
++    /* Manual insertions can shift group boundaries. Keep the auto follow-up short. */
++    if(last_wide && id<=2 && action_yaw_span(from,a)>=WIDE_YAW_US) {
++        position_t to={id==1?1380:1620,PITCH_CENTER_US};
++        int ys=tempo==TEMPO_FAST?YAW_FAST_US_S:YAW_MID_US_S;
++        int ps=tempo==TEMPO_FAST?PITCH_FAST_US_S:PITCH_MID_US_S;
++        a.seg[0]=plan_segment(from,to,LINE,ys,ps);
++    }
++    return a;
++}
++static unsigned draw_quota(uint8_t *slots,unsigned count,uint32_t ticket) {
++    unsigned total=0;
++    for(unsigned i=0;i<count;i++) total+=slots[i];
++    if(!total) return 0;  /* All callers have a reserved nonempty category. */
++    unsigned pick=ticket%total;
++    for(unsigned i=0;i<count;i++) {
++        if(pick<slots[i]) { slots[i]--; return i; }
++        pick-=slots[i];
++    }
++    return 0;
++}
++static unsigned next_direction(schedule_t *s,uint32_t ticket) {
++    if(s->slot==0) *s=(schedule_t){.upper={24,8,8},.lower={4,3,3}};
++    unsigned j=s->slot%10U;
++    if(j==0) {
++        /* In every ten: 5 level, 4 above, 1 below, two groups of five.
++         * Within a group, a level sweep never immediately follows another one. */
++        static const unsigned two_level[]={0x05,0x09,0x0a,0x11,0x12,0x14};
++        unsigned small=two_level[(ticket>>1)%6U],large=0x15;
++        s->horizontal_mask=(ticket&1U)?(large|(small<<5)):(small|(large<<5));
++        unsigned possible[6],count=0;
++        for(unsigned k=2;k<8;k++) if(!(s->horizontal_mask&(1U<<k))) possible[count++]=k;
++        s->down_slot=possible[(ticket>>10)%count];
++        bool extra_left=((s->slot/10U)&1U)==0;
++        s->horizontal[0]=extra_left?3:2;
++        s->horizontal[1]=extra_left?2:3;
++    }
++    s->slot=(s->slot+1U)%100U;
++    uint32_t draw=(ticket>>16)^(ticket<<16);
++    if(s->horizontal_mask&(1U<<j)) return 1U+draw_quota(s->horizontal,2,draw);
++    if(j==s->down_slot) return 6U+draw_quota(s->lower,3,draw);
++    return 3U+draw_quota(s->upper,3,draw);
++}
++static unsigned choose_scheduled_direction(schedule_t *s,position_t from,bool last_wide,uint32_t ticket) {
++    unsigned id=next_direction(s,ticket);
++    if(last_wide && (id==4 || id==5)) {
++        unsigned same=from.yaw>YAW_CENTER_US?5U:4U;
++        if(id!=same) {
++            unsigned preferred=s->upper[same-3]?same:3U;
++            if(s->upper[preferred-3]) {
++                s->upper[id-3]++;  /* Return the unused heading; don't distort quotas. */
++                s->upper[preferred-3]--;
++                id=preferred;
++            }
++        }
++    }
++    return id;
++}
++static tempo_t pick_auto_tempo(unsigned id,uint32_t ticket) {
+     unsigned n=ticket%100U;
+-    if(wide || id==1 || id==3 || id==8) return n<55?TEMPO_MID:TEMPO_FAST;
+-    if(id==4) return n<12?TEMPO_SLOW:n<50?TEMPO_MID:TEMPO_FAST;
+-    return n<25?TEMPO_SLOW:n<70?TEMPO_MID:TEMPO_FAST;
++    if(upper_direction(id)) return n<50?TEMPO_MID:TEMPO_FAST;
++    if(id<=2) return n<68?TEMPO_MID:TEMPO_FAST;
++    return TEMPO_MID;
+ }
+ static unsigned pick_hold_ms(unsigned id,uint32_t ticket) {
+-    unsigned n=ticket%100U;
+-    switch(id) {
+-    case 1: case 3: case 8: return n<80?HOLD_SHORT_MS:HOLD_MID_MS;
+-    case 4: return n<85?HOLD_SHORT_MS:HOLD_MID_MS;
+-    case 7: return n<10?HOLD_SHORT_MS:n<35?HOLD_MID_MS:HOLD_LONG_MS;
+-    default: return n<20?HOLD_SHORT_MS:n<75?HOLD_MID_MS:HOLD_LONG_MS;
+-    }
++    return upper_direction(id) && ticket%100U>=50?HOLD_LONG_MS:HOLD_SHORT_MS;
++}
++static bool recenter_due(unsigned completed) { return completed>=CENTER_EVERY; }
++static segment_t plan_recenter(position_t from) {
++    return plan_segment(from,(position_t){YAW_CENTER_US,PITCH_CENTER_US},LINE,YAW_MID_US_S,PITCH_MID_US_S);
+ }
+ static const char *tempo_name(tempo_t tempo) {
+     return tempo==TEMPO_SLOW?"SLOW":tempo==TEMPO_MID?"MID":"FAST";
+@@ -446,9 +462,10 @@
+         bool running=run_wait(600);
+         monitor_t monitor={.tempo=TEMPO_MID,.hold_ms=HOLD_MID_MS};
+         int64_t hold_until=0;
+-        unsigned last=0,since_pitch=0;
++        schedule_t schedule={0};
++        unsigned completed=0;
+         bool last_wide=false;
+-        if(running) ESP_LOGI(TAG,"AUTO READY: calibrated 8 actions | 1-8 override | s/m/f tempo | q/w/e hold");
++        if(running) ESP_LOGI(TAG,"AUTO READY: balanced 50/40/10; center every 5 | 1-8 override | s/m/f tempo | q/w/e hold");
+         while(running) {
+             if(stop_requested()) break;
+             poll_monitor(&monitor);
+@@ -457,16 +474,27 @@
+                 vTaskDelay(pdMS_TO_TICKS(10));
+                 continue;
+             }
+-            unsigned id=manual?monitor.pending:pick_auto_action(current,last,last_wide,since_pitch,esp_random());
+-            action_t preview=plan_action(id,current,TEMPO_MID);
+-            int span=action_yaw_span(current,preview);
+-            bool wide=span>=WIDE_YAW_US;
+-            tempo_t tempo=manual?monitor.tempo:last==0?TEMPO_FAST:pick_auto_tempo(id,wide,esp_random());
+-            action_t action=tempo==TEMPO_MID?preview:plan_action(id,current,tempo);
++            if(!manual && recenter_due(completed)) {
++                segment_t center=plan_recenter(current);
++                ESP_LOGI(TAG,"CENTER from=%d,%d target=%d,%d duration_ms=%d hold_ms=%u",
++                    current.yaw,current.pitch,center.to.yaw,center.to.pitch,center.duration_ms,(unsigned)CENTER_HOLD_MS);
++                motion_result_t result=move_segment(&current,center,&monitor);
++                if(result==SHUTDOWN) break;
++                if(result==FINISHED) {
++                    completed=0;
++                    last_wide=false;
++                    hold_until=esp_timer_get_time()+CENTER_HOLD_MS*1000LL;
++                }
++                continue;
++            }
++            schedule_t reserved=schedule;
++            unsigned id=manual?monitor.pending:choose_scheduled_direction(&reserved,current,last_wide,esp_random());
++            tempo_t tempo=manual?monitor.tempo:pick_auto_tempo(id,esp_random());
++            if(upper_direction(id) && tempo==TEMPO_SLOW) tempo=TEMPO_MID;
++            action_t action=manual?plan_action(id,current,tempo):plan_scheduled_action(id,current,tempo,last_wide);
++            int span=action_yaw_span(current,action);
+             action.hold_ms=manual?monitor.hold_ms:pick_hold_ms(id,esp_random());
+-            last_wide=wide;
+-            since_pitch=pitch_feature(id,current,action)?0:since_pitch<2?since_pitch+1:2;
+-            last=id;
++            if(upper_direction(id) && action.hold_ms==HOLD_MID_MS) action.hold_ms=HOLD_SHORT_MS;
+             monitor.pending=0;
+             hold_until=0;
+             ESP_LOGI(TAG,"%s action=%u %s speed=%s from=%d,%d yaw_span=%d hold_ms=%u",manual?"MANUAL":"AUTO",
+@@ -483,6 +511,11 @@
+                 ESP_LOGI(TAG,"action=%u replaced at %d,%d",id,current.yaw,current.pitch);
+             } else {
+                 ESP_LOGI(TAG,"action=%u complete at %d,%d",id,current.yaw,current.pitch);
++                last_wide=span>=WIDE_YAW_US;
++                if(!manual) {
++                    schedule=reserved;
++                    completed++;
++                }
+                 if(action.hold_ms) hold_until=esp_timer_get_time()+action.hold_ms*1000LL;
+             }
+         }
