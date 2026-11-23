@@ -237,6 +237,7 @@ def verify(lib, Action, Pose, Segment, args, source):
             waypoints.append(at)
         return waypoints
 
+    upper_sweep = len(plan.seg) == 4
     for tempo in range(3):
         for id_, target in ((1, yc-small), (2, yc+small)):
             assert planned(id_, center, tempo) == [(target, pc), center]
@@ -244,10 +245,13 @@ def verify(lib, Action, Pose, Segment, args, source):
         assert planned(1, (sweep_left, pc), tempo) == [center]
         assert planned(2, (sweep_right, pc), tempo) == [center]
         for id_, target in ((4, upper_left), (5, upper_right)):
-            assert planned(id_, center, tempo) == [(target, pc), (target, lift)]
+            opposite = upper_right if id_ == 4 else upper_left
+            tail = [(opposite, lift)] if upper_sweep else []
+            assert planned(id_, center, tempo) == [(target, pc), (target, lift)] + tail
+            if upper_sweep: assert plan.seg[plan.count-1].duration_ms == 1179
             assert plan.pause_after_segment == 0
             opposite = upper_right if id_ == 4 else upper_left
-            assert planned(id_, (opposite, lift), tempo) == [(opposite, pc), (target, pc), (target, lift)]
+            assert planned(id_, (opposite, lift), tempo) == [(opposite, pc), (target, pc), (target, lift)] + tail
             assert plan.pause_after_segment == 0
     assert planned(3, center) == [(sweep_left, pc), (sweep_right, pc)], 'Centered wide must choose the default direction'
     assert plan.pause_after_segment == 0, 'No deliberate pause in the wide motif'
@@ -312,6 +316,7 @@ def verify(lib, Action, Pose, Segment, args, source):
         block = Counter(seq[i:i+20])
         assert tuple(block[k] for k in range(1, 6)) == QUOTA, (i, block)
     assert stats['same_after_wide'] > 0
+    print("HOST C: upper sweep 1445 <-> 1555 at fixed pitch 1860, no midpoint stop PASS" if upper_sweep else "HOST C: upper peek stops after lift; no upper sweep")
     print(f'HOST C: software yaw {ymin}/{yc}/{ymax}, pitch floor/neutral/cap {pmin}/{pc}/{pmax}; below-floor requests clipped to mocked PWM duty {pitch_duty_floor}; sampled max envelope load={max_load:.3f} PASS')
     print(f'HOST C: 1/2 small side-and-return pause 150ms; 3 uninterrupted {sweep_left}<->{sweep_right} FAST; 4/5 yaw {upper_left}/{upper_right} then pitch {lift}, with prior in-place lowering when raised PASS')
     print(f'HOST C: {args.moves} auto motifs; seed={args.seed:#x}; exact quotas {list(QUOTA)} per 20, total counts={[stats["id", k] for k in range(1, 6)]}; same-side post-wide tendencies={stats["same_after_wide"]}; restored reservations={stats["reservation"]} PASS')

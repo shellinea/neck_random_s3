@@ -66,7 +66,7 @@ typedef struct { int yaw; int pitch; } position_t;
 typedef enum { LINE } path_t;
 typedef enum { TEMPO_SLOW, TEMPO_MID, TEMPO_FAST } tempo_t;
 typedef struct { position_t to; path_t path; int bow_us; int duration_ms; } segment_t;
-typedef struct { segment_t seg[3]; unsigned count,hold_ms; const char *name; unsigned pause_after_segment; } action_t;
+typedef struct { segment_t seg[4]; unsigned count,hold_ms; const char *name; unsigned pause_after_segment; } action_t;
 enum { MONITOR_CENTER=ACTION_COUNT+1, MONITOR_RESUME,
        MONITOR_JOG_LEFT, MONITOR_JOG_RIGHT, MONITOR_JOG_UP, MONITOR_JOG_DOWN, MONITOR_POSE };
 typedef struct { unsigned pending; tempo_t tempo; unsigned hold_ms; bool hold_mode; } monitor_t;
@@ -163,6 +163,7 @@ static action_t plan_action(unsigned id,position_t from,tempo_t tempo) {
     } else {
         add_leg(&a,&from,(position_t){YAW_CENTER_US+side*SIDE_UP_YAW_US,PITCH_CENTER_US},ys,ps);
         add_leg(&a,&from,(position_t){from.yaw,SIDE_UP_PITCH_US},ys,ps);
+        add_leg(&a,&from,(position_t){YAW_CENTER_US-side*SIDE_UP_YAW_US,SIDE_UP_PITCH_US},YAW_MID_US_S,ps);
     }
     return a;
 }
