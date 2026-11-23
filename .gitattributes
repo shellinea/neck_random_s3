@@ -1,0 +1,7 @@
+# Preserve byte-exact verification inputs and POSIX rollback line endings.
+/main/neck_random.c -text
+/verification/smooth_trial/neck_random.c -text
+/verification/smooth_trial/before_vertical_only.c -text
+/verification/smooth_trial/DIFF.patch -text
+/verification/smooth_trial/DIFF_before_vertical_only.patch -text
+/verification/smooth_trial/ROLLBACK.sh text eol=lf
