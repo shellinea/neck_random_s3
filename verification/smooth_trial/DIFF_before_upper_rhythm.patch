@@ -1,0 +1,161 @@
+--- a/neck_random.c
++++ b/neck_random.c
+@@ -31,13 +31,14 @@
+ #define YAW_SWEEP_US 160
+ #define PITCH_CENTER_US 1800
+ #define PITCH_MEASURED_MIN_US 1580
+-#define PITCH_MIDDLE_US 1900
+-#define PITCH_APPROVED_MAX_US 2000
++#define PITCH_STEP_US 80
++#define PITCH_MIDDLE_US (PITCH_CENTER_US + PITCH_STEP_US)
++#define PITCH_YAW_TAPER_TOP_US 1900 /* Keep the existing low-pitch yaw envelope. */
+ #define LIMIT_MARGIN_US 20
+ #define YAW_MIN_US (YAW_CENTER_US - YAW_SWEEP_US)
+ #define YAW_MAX_US (YAW_CENTER_US + YAW_SWEEP_US)
+ #define PITCH_MIN_US PITCH_CENTER_US
+-#define PITCH_MAX_US PITCH_APPROVED_MAX_US
++#define PITCH_MAX_US (PITCH_MIDDLE_US + PITCH_STEP_US)
+ #define YAW_SLOW_US_S 125
+ #define YAW_MID_US_S 175
+ #define YAW_FAST_US_S 220
+@@ -87,8 +88,8 @@
+ /* Keep the old wide/low taper and allow only the approved narrow lane when raised.
+  * Clip the yaw axis at the selected pitch; a sweep can never pull pitch off its tier. */
+ static int yaw_room_for_pitch(int pitch) {
+-    const int height=PITCH_MIDDLE_US-PITCH_CENTER_US;
+-    int old_room=YAW_SWEEP_US*clamp(PITCH_MIDDLE_US-pitch,0,height)/height;
++    const int height=PITCH_YAW_TAPER_TOP_US-PITCH_CENTER_US;
++    int old_room=YAW_SWEEP_US*clamp(PITCH_YAW_TAPER_TOP_US-pitch,0,height)/height;
+     return old_room>SIDE_UP_YAW_US?old_room:SIDE_UP_YAW_US;
+ }
+ static position_t constrain(position_t p) {
+@@ -195,8 +196,26 @@
+     add_leg(&a,&from,(position_t){YAW_CENTER_US,PITCH_CENTER_US},YAW_MID_US_S,PITCH_MID_US_S);
+     return a;
+ }
++/* Auto motifs start and finish at level; an entire lift and return counts once. */
++static action_t plan_auto_action(unsigned id,position_t from,tempo_t tempo,bool layered,bool wide_start_high) {
++    action_t a=id==3?plan_wide(from,wide_start_high):plan_action_kind(id,from,tempo,layered);
++    if(id>=4 && a.count) {
++        a.pause_after_segment=a.count;
++        from=a.seg[a.count-1].to;
++        lower_to_level(&a,&from,YAW_MID_US_S,PITCH_MID_US_S,true);
++    }
++    return a;
++}
++/* Returning from manual elevation or an interrupted motif is not an automatic draw. */
++static action_t plan_auto_recovery(position_t from) {
++    action_t a={.name="recover_auto_level"};
++    from=constrain(from);
++    lower_to_level(&a,&from,YAW_MID_US_S,PITCH_MID_US_S,false);
++    return a;
++}
+ static unsigned next_motif(schedule_t *s,position_t from,unsigned last,uint32_t ticket) {
+-    if(s->slot==0) *s=(schedule_t){.left={5,5,2,4,4}};
++    /* Left/right half-sweeps 25% each, full yaw sweep 30%, left/right lifts 10% each. */
++    if(s->slot==0) *s=(schedule_t){.left={5,5,6,2,2}};
+     unsigned chosen=0;
+     if(last==3) {
+         unsigned same=from.yaw<YAW_CENTER_US?4U:5U;
+@@ -325,7 +344,7 @@
+     } else if(command==MONITOR_JOG_UP) {
+         int yaw=abs(from.yaw-YAW_CENTER_US);
+         int pmax=yaw<=SIDE_UP_YAW_US?PITCH_MAX_US:
+-            PITCH_MIDDLE_US-(yaw*(PITCH_MIDDLE_US-PITCH_CENTER_US)+YAW_SWEEP_US-1)/YAW_SWEEP_US;
++            PITCH_YAW_TAPER_TOP_US-(yaw*(PITCH_YAW_TAPER_TOP_US-PITCH_CENTER_US)+YAW_SWEEP_US-1)/YAW_SWEEP_US;
+         if(from.pitch<pmax) to.pitch=clamp(from.pitch+step,from.pitch,pmax);
+     } else if(command==MONITOR_JOG_DOWN) {
+         to.pitch=clamp(from.pitch-step,PITCH_CENTER_US,PITCH_MAX_US);
+@@ -494,8 +513,8 @@
+ }
+ void app_main(void) {
+     _Static_assert(YAW_MIN_US<YAW_CENTER_US && YAW_CENTER_US<YAW_MAX_US,"yaw limits");
+-    _Static_assert(PITCH_MIN_US==PITCH_CENTER_US && PITCH_MIDDLE_US-PITCH_CENTER_US==100 &&
+-        PITCH_MAX_US-PITCH_MIDDLE_US==100,"pitch tiers");
++    _Static_assert(PITCH_MIN_US==PITCH_CENTER_US && PITCH_MIDDLE_US==1880 &&
++        PITCH_MAX_US==1960,"pitch tiers");
+     ESP_LOGW(TAG,"KEY_MODE3s/5s reset_reason=%d yaw=%d..%d pitch=%d..%d center=%d,%d",
+         (int)esp_reset_reason(),YAW_MIN_US,YAW_MAX_US,PITCH_MIN_US,PITCH_MAX_US,YAW_CENTER_US,PITCH_CENTER_US);
+     gpio_config_t key={.pin_bit_mask=1ULL<<BOARD_POWER_WAKEUP_PIN,.mode=GPIO_MODE_INPUT,
+@@ -520,7 +539,6 @@
+         output(current,1);
+         bool running=run_wait(600);
+         monitor_t monitor={.tempo=TEMPO_MID,.hold_ms=HOLD_SHORT_MS,.hold_mode=false};
+-        int64_t hold_until=0;
+         schedule_t schedule={0};
+         sweep_grade_t sweep_grades={0};
+         ascent_route_t ascent_routes={0};
+@@ -534,7 +552,6 @@
+             unsigned control=take_monitor_control(&monitor);
+             if(control==MONITOR_RESUME) {
+                 jog=(jog_t){0};
+-                hold_until=0;
+                 ESP_LOGI(TAG,"AUTO RESUMED");
+                 continue;
+             }
+@@ -561,37 +578,38 @@
+                 vTaskDelay(pdMS_TO_TICKS(10));
+                 continue;
+             }
+-            if(!center && !manual && now<hold_until) {
+-                vTaskDelay(pdMS_TO_TICKS(10));
+-                continue;
+-            }
++            bool recovery=!center && !manual && current.pitch>PITCH_CENTER_US;
++            bool auto_motif=!center && !manual && !recovery;
+             jog=(jog_t){0};
+             schedule_t reserved=schedule;
+-            unsigned id=center?0:manual?monitor.pending:next_motif(&reserved,current,last,esp_random());
+-            tempo_t tempo=center?TEMPO_MID:manual?monitor.tempo:pick_auto_tempo(id,esp_random());
++            unsigned id=auto_motif?next_motif(&reserved,current,last,esp_random()):manual?monitor.pending:0;
++            tempo_t tempo=auto_motif?pick_auto_tempo(id,esp_random()):manual?monitor.tempo:TEMPO_MID;
+             if(manual && monitor.sweep_select && id<=2) tempo=TEMPO_MID;
+             if(id==3) tempo=TEMPO_FAST;
+             if(id>=4 && tempo==TEMPO_SLOW) tempo=TEMPO_MID;
+             ascent_route_t route_reserved=ascent_routes;
+             bool layered=id>=4 && (manual || draw_ascent_route(&route_reserved,esp_random()));
+             action_t action=center?plan_recenter(current):manual?plan_action(id,current,tempo):
+-                id==3?plan_wide(current,wide_start_high):plan_action_kind(id,current,tempo,layered);
++                recovery?plan_auto_recovery(current):plan_auto_action(id,current,tempo,layered,wide_start_high);
+             sweep_grade_t grade_reserved=sweep_grades;
+-            if(!center && !manual) apply_sweep_grade(&action,id,current,draw_sweep_grade(&grade_reserved,esp_random()));
++            if(auto_motif) apply_sweep_grade(&action,id,current,draw_sweep_grade(&grade_reserved,esp_random()));
+             else if(manual && monitor.sweep_select) apply_sweep_grade(&action,id,current,monitor.sweep_select-1U);
+-            if(id>=4) ESP_LOGI(TAG,"pitch ascent=%s",layered?"1800-1900-2000":"1800-2000");
++            if(id>=4) {
++                if(layered) ESP_LOGI(TAG,"pitch ascent=%d-%d-%d",PITCH_CENTER_US,PITCH_MIDDLE_US,PITCH_MAX_US);
++                else ESP_LOGI(TAG,"pitch ascent=%d-%d",PITCH_CENTER_US,PITCH_MAX_US);
++            }
+             action.hold_ms=id>=4?(manual?monitor.hold_ms:pick_hold_ms(id,esp_random())):0;
+             monitor.pending=0;
+-            hold_until=0;
+             ESP_LOGI(TAG,"%s action=%u %s speed=%s from=%d,%d hold_ms=%u",
+-                center || manual?"MANUAL":"AUTO",id,action.name,tempo_name(tempo),current.yaw,current.pitch,action.hold_ms);
++                auto_motif?"AUTO":recovery?"RECOVERY":"MANUAL",id,action.name,tempo_name(tempo),current.yaw,current.pitch,action.hold_ms);
+             motion_result_t result=FINISHED;
+             for(unsigned i=0;i<action.count && result==FINISHED;i++) {
+                 segment_t leg=action.seg[i];
+                 ESP_LOGI(TAG,"segment=%u target=%d,%d duration_ms=%d",i+1,leg.to.yaw,leg.to.pitch,leg.duration_ms);
+                 result=move_segment(&current,leg,&monitor);
+                 if(result==FINISHED && action.pause_after_segment==i+1) {
+-                    int64_t deadline=esp_timer_get_time()+SMALL_OUT_HOLD_MS*1000LL;
++                    unsigned pause_ms=id>=4?action.hold_ms:SMALL_OUT_HOLD_MS;
++                    int64_t deadline=esp_timer_get_time()+pause_ms*1000LL;
+                     while(esp_timer_get_time()<deadline) {
+                         if(stop_requested()) { result=SHUTDOWN; break; }
+                         poll_monitor(&monitor);
+@@ -607,13 +625,12 @@
+             }
+             if(center) ESP_LOGI(TAG,"TEST READY: centered at %d,%d",current.yaw,current.pitch);
+             else ESP_LOGI(TAG,"action=%u complete at %d,%d",id,current.yaw,current.pitch);
+-            if(!center && !manual) {
++            if(auto_motif) {
+                 schedule=reserved;
+                 sweep_grades=grade_reserved;
+                 ascent_routes=route_reserved;
+                 last=id;
+                 if(id==3) wide_start_high=current.yaw>YAW_CENTER_US;
+-                if(action.hold_ms) hold_until=esp_timer_get_time()+action.hold_ms*1000LL;
+             }
+         }
+         home_and_standby(current);

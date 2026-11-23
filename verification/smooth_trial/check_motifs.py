@@ -178,6 +178,7 @@ __declspec(dllexport) int tempo_grades_test(void) {
     return 0;
 }
 """ if 'draw_sweep_grade(' in source else ''
+    if 'ms*130+99' in source: grades = grades.replace('{679,590,531}', '{767,590,443}').replace('{1356,1179,1062}', '{1533,1179,885}').replace('{3138,2728,2728}', '{3547,2728,2728}')
     with tempfile.TemporaryDirectory(dir=HERE) as tmp:
         src, dll = Path(tmp) / 'motif_host.c', Path(tmp) / 'motif_host.dll'
         src.write_text(native + re.sub(r'^#include .*$', '', source, flags=re.M) + center_pwm + WRAPPERS + grades,
@@ -355,6 +356,7 @@ def verify(lib, Action, Pose, Segment, args, source):
     print("HOST C: upper sweep 1445 <-> 1555 at fixed pitch 1860, no midpoint stop PASS" if upper_sweep else "HOST C: upper peek stops after lift; no upper sweep")
     if 'draw_sweep_grade(' in source:
         assert (rc := lib.tempo_grades_test()) == 0, f'tempo grades failure {rc}'
+        print('HOST C: sweep multipliers ' + ('130/100/75' if 'ms*130+99' in source else '115/100/90') + '; wide capped')
         print('HOST C: 5000 shuffled grade bags 25/50/25; pitch up/down 1608 ms; named sweep times and wide cap PASS')
     else:
         print('HOST C: original sweep timings; no grade bag and variable pitch cap')

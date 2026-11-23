@@ -1,0 +1,193 @@
+--- a/neck_random.c
++++ b/neck_random.c
+@@ -54,6 +54,10 @@
+ #define MOVE_MIN_MS 400
+ #define BRAKE_MS 160
+ #define ACTION_COUNT 5U
++#define LEFT_HALF_QUOTA 5U
++#define RIGHT_HALF_QUOTA 5U
++#define FULL_SWEEP_QUOTA 6U
++#define SWEEPS_PER_RAISED_VISIT 2U
+ #define SMALL_YAW_US 55
+ #define SMALL_OUT_HOLD_MS 150
+ #define WIDE_DEMO_YAW_US 160
+@@ -68,11 +72,11 @@
+ typedef enum { TEMPO_SLOW, TEMPO_MID, TEMPO_FAST } tempo_t;
+ typedef struct { position_t to; path_t path; int bow_us; int duration_ms; } segment_t;
+ typedef struct {
+-    /* At most 9 legs: 4 to finish a descent, then up to 5 in the next motif. */
+-    segment_t seg[9];
++    /* Auto lift: one setup, four vertical legs and three visits of at most four yaw legs. */
++    segment_t seg[17];
+     unsigned count,hold_ms,raised_sweep_mask;
+     const char *name;
+-    unsigned pause_after_segment;
++    unsigned pause_after_segment,upper_short_hold_mask;
+ } action_t;
+ enum { MONITOR_CENTER=ACTION_COUNT+1, MONITOR_RESUME,
+        MONITOR_JOG_LEFT, MONITOR_JOG_RIGHT, MONITOR_JOG_UP, MONITOR_JOG_DOWN, MONITOR_POSE };
+@@ -196,16 +200,6 @@
+     add_leg(&a,&from,(position_t){YAW_CENTER_US,PITCH_CENTER_US},YAW_MID_US_S,PITCH_MID_US_S);
+     return a;
+ }
+-/* Auto motifs start and finish at level; an entire lift and return counts once. */
+-static action_t plan_auto_action(unsigned id,position_t from,tempo_t tempo,bool layered,bool wide_start_high) {
+-    action_t a=id==3?plan_wide(from,wide_start_high):plan_action_kind(id,from,tempo,layered);
+-    if(id>=4 && a.count) {
+-        a.pause_after_segment=a.count;
+-        from=a.seg[a.count-1].to;
+-        lower_to_level(&a,&from,YAW_MID_US_S,PITCH_MID_US_S,true);
+-    }
+-    return a;
+-}
+ /* Returning from manual elevation or an interrupted motif is not an automatic draw. */
+ static action_t plan_auto_recovery(position_t from) {
+     action_t a={.name="recover_auto_level"};
+@@ -215,7 +209,7 @@
+ }
+ static unsigned next_motif(schedule_t *s,position_t from,unsigned last,uint32_t ticket) {
+     /* Left/right half-sweeps 25% each, full yaw sweep 30%, left/right lifts 10% each. */
+-    if(s->slot==0) *s=(schedule_t){.left={5,5,6,2,2}};
++    if(s->slot==0) *s=(schedule_t){.left={LEFT_HALF_QUOTA,RIGHT_HALF_QUOTA,FULL_SWEEP_QUOTA,2,2}};
+     unsigned chosen=0;
+     if(last==3) {
+         unsigned same=from.yaw<YAW_CENTER_US?4U:5U;
+@@ -280,6 +274,86 @@
+         }
+         from=leg->to;
+     }
++}
++typedef struct {
++    uint8_t left[3];
++    unsigned last;
++    bool wide_start_high;
++    sweep_grade_t grades;
++} upper_rhythm_t;
++static uint32_t rhythm_ticket(uint32_t *state) {
++    uint32_t x=*state?*state:0x9e3779b9U;
++    x^=x<<13; x^=x>>17; x^=x<<5;
++    return *state=x;
++}
++static unsigned draw_upper_motif(upper_rhythm_t *r,uint32_t ticket) {
++    unsigned left=r->left[0]+r->left[1]+r->left[2];
++    if(!left) {
++        r->left[0]=LEFT_HALF_QUOTA;
++        r->left[1]=RIGHT_HALF_QUOTA;
++        r->left[2]=FULL_SWEEP_QUOTA;
++        left=LEFT_HALF_QUOTA+RIGHT_HALF_QUOTA+FULL_SWEEP_QUOTA;
++    }
++    /* Avoid repeating a motif when another type remains in the bag. */
++    unsigned skip=r->last && left>r->left[r->last-1]?r->last:0;
++    unsigned pick=ticket%(left-(skip?r->left[skip-1]:0));
++    for(unsigned id=1;id<=3;id++) {
++        if(id==skip) continue;
++        if(pick<r->left[id-1]) { r->left[id-1]--; return r->last=id; }
++        pick-=r->left[id-1];
++    }
++    return 1;
++}
++static int map_yaw(int yaw,int input_span,int output_span) {
++    int delta=yaw-YAW_CENTER_US;
++    int scaled=(abs(delta)*output_span+input_span/2)/input_span;
++    return YAW_CENTER_US+(delta<0?-scaled:scaled);
++}
++/* Render exactly the flat yaw motifs at a reduced amplitude. Keep their duration,
++ * direction rules, easing and half-sweep end pause; pitch never changes here. */
++static void add_upper_motif(action_t *a,position_t *from,unsigned id,unsigned grade,bool wide_start_high) {
++    position_t flat={map_yaw(from->yaw,SIDE_UP_YAW_US,WIDE_DEMO_YAW_US),PITCH_CENTER_US};
++    action_t motif=id==3?plan_wide(flat,wide_start_high):plan_action_kind(id,flat,TEMPO_MID,false);
++    apply_sweep_grade(&motif,id,flat,grade);
++    for(unsigned i=0;i<motif.count;i++) {
++        segment_t leg=motif.seg[i];
++        leg.to=(position_t){map_yaw(leg.to.yaw,WIDE_DEMO_YAW_US,SIDE_UP_YAW_US),from->pitch};
++        if(leg.to.yaw==from->yaw) continue;
++        if(motif.pause_after_segment==i+1) a->upper_short_hold_mask|=1U<<a->count;
++        a->seg[a->count++]=leg;
++        *from=leg.to;
++    }
++}
++static void add_upper_visit(action_t *a,position_t *from,upper_rhythm_t *r,uint32_t *seed,unsigned forced_grade) {
++    if(!r->last) r->wide_start_high=from->yaw>YAW_CENTER_US;
++    for(unsigned i=0;i<SWEEPS_PER_RAISED_VISIT;i++) {
++        unsigned id=draw_upper_motif(r,rhythm_ticket(seed));
++        unsigned grade=forced_grade?forced_grade-1:draw_sweep_grade(&r->grades,rhythm_ticket(seed));
++        add_upper_motif(a,from,id,grade,r->wide_start_high);
++        if(id==3) r->wide_start_high=!r->wide_start_high;
++    }
++}
++static action_t plan_rhythmic_lift(unsigned id,position_t from,tempo_t tempo,bool layered,bool return_to_level,
++        upper_rhythm_t upper[2],uint32_t seed,unsigned forced_grade) {
++    action_t a={.name=id==4?"left_then_up":"right_then_up"};
++    from=constrain(from);
++    int ys=tempo==TEMPO_FAST?YAW_FAST_US_S:YAW_MID_US_S;
++    /* A manual repeat can start raised; park in layers before re-entering. */
++    lower_to_level(&a,&from,ys,PITCH_MID_US_S,false);
++    add_leg(&a,&from,(position_t){YAW_CENTER_US+(id==4?-SIDE_UP_YAW_US:SIDE_UP_YAW_US),PITCH_CENTER_US},ys,PITCH_MID_US_S);
++    if(layered) {
++        add_leg(&a,&from,(position_t){from.yaw,PITCH_MIDDLE_US},ys,PITCH_MID_US_S);
++        add_upper_visit(&a,&from,&upper[0],&seed,forced_grade);
++    }
++    add_leg(&a,&from,(position_t){from.yaw,PITCH_MAX_US},ys,PITCH_MID_US_S);
++    add_upper_visit(&a,&from,&upper[1],&seed,forced_grade);
++    if(return_to_level) {
++        a.pause_after_segment=a.count;
++        add_leg(&a,&from,(position_t){from.yaw,PITCH_MIDDLE_US},ys,PITCH_MID_US_S);
++        add_upper_visit(&a,&from,&upper[0],&seed,forced_grade);
++        add_leg(&a,&from,(position_t){from.yaw,PITCH_CENTER_US},ys,PITCH_MID_US_S);
++    }
++    return a;
+ }
+ static tempo_t pick_auto_tempo(unsigned id,uint32_t ticket) {
+     if(id==3) return TEMPO_FAST;
+@@ -542,6 +616,7 @@
+         schedule_t schedule={0};
+         sweep_grade_t sweep_grades={0};
+         ascent_route_t ascent_routes={0};
++        upper_rhythm_t upper_rhythm[2]={0};
+         jog_t jog={0};
+         unsigned last=0;
+         bool wide_start_high=(esp_random()&1U)!=0;
+@@ -589,8 +664,18 @@
+             if(id>=4 && tempo==TEMPO_SLOW) tempo=TEMPO_MID;
+             ascent_route_t route_reserved=ascent_routes;
+             bool layered=id>=4 && (manual || draw_ascent_route(&route_reserved,esp_random()));
+-            action_t action=center?plan_recenter(current):manual?plan_action(id,current,tempo):
+-                recovery?plan_auto_recovery(current):plan_auto_action(id,current,tempo,layered,wide_start_high);
++            upper_rhythm_t upper_reserved[2]={0};
++            if(auto_motif) {
++                upper_reserved[0]=upper_rhythm[0];
++                upper_reserved[1]=upper_rhythm[1];
++            }
++            action_t action;
++            if(center) action=plan_recenter(current);
++            else if(recovery) action=plan_auto_recovery(current);
++            else if(id>=4) action=plan_rhythmic_lift(id,current,tempo,layered,auto_motif,upper_reserved,
++                esp_random(),manual?monitor.sweep_select:0);
++            else if(manual) action=plan_action(id,current,tempo);
++            else action=id==3?plan_wide(current,wide_start_high):plan_action_kind(id,current,tempo,layered);
+             sweep_grade_t grade_reserved=sweep_grades;
+             if(auto_motif) apply_sweep_grade(&action,id,current,draw_sweep_grade(&grade_reserved,esp_random()));
+             else if(manual && monitor.sweep_select) apply_sweep_grade(&action,id,current,monitor.sweep_select-1U);
+@@ -607,8 +692,11 @@
+                 segment_t leg=action.seg[i];
+                 ESP_LOGI(TAG,"segment=%u target=%d,%d duration_ms=%d",i+1,leg.to.yaw,leg.to.pitch,leg.duration_ms);
+                 result=move_segment(&current,leg,&monitor);
+-                if(result==FINISHED && action.pause_after_segment==i+1) {
+-                    unsigned pause_ms=id>=4?action.hold_ms:SMALL_OUT_HOLD_MS;
++                bool main_pause=action.pause_after_segment==i+1;
++                bool half_pause=(action.upper_short_hold_mask&(1U<<i))!=0;
++                if(result==FINISHED && (main_pause || half_pause)) {
++                    unsigned pause_ms=main_pause && id>=4?action.hold_ms:SMALL_OUT_HOLD_MS;
++                    if(main_pause && half_pause) pause_ms+=SMALL_OUT_HOLD_MS;
+                     int64_t deadline=esp_timer_get_time()+pause_ms*1000LL;
+                     while(esp_timer_get_time()<deadline) {
+                         if(stop_requested()) { result=SHUTDOWN; break; }
+@@ -629,6 +717,8 @@
+                 schedule=reserved;
+                 sweep_grades=grade_reserved;
+                 ascent_routes=route_reserved;
++                upper_rhythm[0]=upper_reserved[0];
++                upper_rhythm[1]=upper_reserved[1];
+                 last=id;
+                 if(id==3) wide_start_high=current.yaw>YAW_CENTER_US;
+             }

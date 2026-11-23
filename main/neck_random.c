@@ -16,7 +16,7 @@
 /* Operator-specified yaw center/sweep and measured pitch endpoints.
  * The commanded yaw endpoints and combined clearance require bench verification.
  * Key GPIO12 active HIGH: hold3s to run; release to arm hold5s shutdown.
- * Shutdown commands center, waits1500ms, stops PWM and servo supply.
+ * Shutdown returns through the pitch tiers, waits1500ms, stops PWM and servo supply.
  * Logical standby keeps GPIO21 HIGH so S3 can detect the next press.
  */
 #define BOARD_POWER_WAKEUP_PIN 12
@@ -31,12 +31,14 @@
 #define YAW_SWEEP_US 160
 #define PITCH_CENTER_US 1800
 #define PITCH_MEASURED_MIN_US 1580
-#define PITCH_MEASURED_MAX_US 1900
+#define PITCH_STEP_US 80
+#define PITCH_MIDDLE_US (PITCH_CENTER_US + PITCH_STEP_US)
+#define PITCH_YAW_TAPER_TOP_US 1900 /* Keep the existing low-pitch yaw envelope. */
 #define LIMIT_MARGIN_US 20
 #define YAW_MIN_US (YAW_CENTER_US - YAW_SWEEP_US)
 #define YAW_MAX_US (YAW_CENTER_US + YAW_SWEEP_US)
 #define PITCH_MIN_US PITCH_CENTER_US
-#define PITCH_MAX_US PITCH_MEASURED_MAX_US
+#define PITCH_MAX_US (PITCH_MIDDLE_US + PITCH_STEP_US)
 #define YAW_SLOW_US_S 125
 #define YAW_MID_US_S 175
 #define YAW_FAST_US_S 220
@@ -52,11 +54,16 @@
 #define MOVE_MIN_MS 400
 #define BRAKE_MS 160
 #define ACTION_COUNT 5U
+#define LEFT_HALF_QUOTA 5U
+#define RIGHT_HALF_QUOTA 5U
+#define FULL_SWEEP_QUOTA 6U
+#define LAYER_SWITCH_PERCENT 10U
+#define RAISED_HALF_YAW_US 35
+#define RAISED_HALF_YAW_US_S 110
 #define SMALL_YAW_US 55
 #define SMALL_OUT_HOLD_MS 150
 #define WIDE_DEMO_YAW_US 160
 #define SIDE_UP_YAW_US 55
-#define SIDE_UP_PITCH_US 1860
 #define JOG_REPEAT_US 150000LL
 #define JOG_LEASE_US 110000LL
 static const char *TAG="NECK_MOTIFS";
@@ -66,11 +73,16 @@ typedef struct { int yaw; int pitch; } position_t;
 typedef enum { LINE } path_t;
 typedef enum { TEMPO_SLOW, TEMPO_MID, TEMPO_FAST } tempo_t;
 typedef struct { position_t to; path_t path; int bow_us; int duration_ms; } segment_t;
-typedef struct { segment_t seg[4]; unsigned count,hold_ms; const char *name; unsigned pause_after_segment; } action_t;
+typedef struct {
+    /* One motion at a time; whole tier visits do not accumulate segments. */
+    segment_t seg[9];
+    unsigned count,hold_ms,raised_sweep_mask;
+    const char *name;
+    unsigned pause_after_segment;
+} action_t;
 enum { MONITOR_CENTER=ACTION_COUNT+1, MONITOR_RESUME,
        MONITOR_JOG_LEFT, MONITOR_JOG_RIGHT, MONITOR_JOG_UP, MONITOR_JOG_DOWN, MONITOR_POSE };
 typedef struct { unsigned pending; tempo_t tempo; unsigned hold_ms,sweep_select; bool hold_mode; } monitor_t;
-typedef struct { unsigned slot; uint8_t left[ACTION_COUNT]; } schedule_t;
 typedef struct {
     unsigned direction,phase;
     int64_t last_key_at,lease_until,next_step;
@@ -78,21 +90,17 @@ typedef struct {
 } jog_t;
 typedef enum { FINISHED, REPLACED, SHUTDOWN } motion_result_t;
 static int clamp(int x,int lo,int hi) { return x<lo?lo:x>hi?hi:x; }
-static int yaw_span(int offset) {
-    return offset<0?YAW_CENTER_US-YAW_MIN_US:YAW_MAX_US-YAW_CENTER_US;
+/* Keep the old wide/low taper and allow only the approved narrow lane when raised.
+ * Clip the yaw axis at the selected pitch; a sweep can never pull pitch off its tier. */
+static int yaw_room_for_pitch(int pitch) {
+    const int height=PITCH_YAW_TAPER_TOP_US-PITCH_CENTER_US;
+    int old_room=YAW_SWEEP_US*clamp(PITCH_YAW_TAPER_TOP_US-pitch,0,height)/height;
+    return old_room>SIDE_UP_YAW_US?old_room:SIDE_UP_YAW_US;
 }
-/* Upper half of the diamond: |yaw|/side_span + pitch_offset/upper_span <= 1.
- * Applies to BOTH targets and every intermediate output. It shrinks the
- * rectangle corners, but is NOT a substitute for mechanical calibration. */
 static position_t constrain(position_t p) {
-    p.yaw=clamp(p.yaw,YAW_MIN_US,YAW_MAX_US);
     p.pitch=clamp(p.pitch,PITCH_MIN_US,PITCH_MAX_US);
-    int y=p.yaw-YAW_CENTER_US, t=p.pitch-PITCH_CENTER_US;
-    float load=(float)abs(y)/yaw_span(y)+(float)t/(PITCH_MAX_US-PITCH_CENTER_US);
-    if(load>1.0f) {
-        p.yaw=YAW_CENTER_US+(int)(y/load);
-        p.pitch=PITCH_CENTER_US+(int)(t/load);
-    }
+    int room=yaw_room_for_pitch(p.pitch);
+    p.yaw=clamp(p.yaw,YAW_CENTER_US-room,YAW_CENTER_US+room);
     return p;
 }
 static uint32_t duty_for(int pulse_us) {
@@ -128,20 +136,30 @@ static void add_leg(action_t *a,position_t *from,position_t to,int ys,int ps) {
     a->seg[a->count++]=plan_segment(*from,to,ys,ps);
     *from=to;
 }
-static void lower_to_level(action_t *a,position_t *from,int ys,int ps) {
+static void add_raised_sweep(action_t *a,position_t *from,int ps) {
+    int side=from->yaw<YAW_CENTER_US?-1:1;
+    add_leg(a,from,(position_t){YAW_CENTER_US+side*SIDE_UP_YAW_US,from->pitch},YAW_MID_US_S,ps);
+    a->raised_sweep_mask|=1U<<a->count;
+    add_leg(a,from,(position_t){YAW_CENTER_US-side*SIDE_UP_YAW_US,from->pitch},YAW_MID_US_S,ps);
+}
+static void lower_to_level(action_t *a,position_t *from,int ys,int ps,bool sweep_middle) {
+    if(from->pitch>PITCH_MIDDLE_US) {
+        add_leg(a,from,(position_t){from->yaw,PITCH_MIDDLE_US},ys,ps);
+        if(sweep_middle) add_raised_sweep(a,from,ps);
+    }
     add_leg(a,from,(position_t){from->yaw,PITCH_CENTER_US},ys,ps);
 }
 static action_t plan_wide(position_t from,bool high) {
     action_t a={.name="continuous_level_sweep"};
     from=constrain(from);
-    lower_to_level(&a,&from,YAW_FAST_US_S,PITCH_FAST_US_S);
+    lower_to_level(&a,&from,YAW_FAST_US_S,PITCH_FAST_US_S,true);
     int offset=high?WIDE_DEMO_YAW_US:-WIDE_DEMO_YAW_US;
     /* If necessary approach the first edge, then cross the midpoint in one segment. */
     add_leg(&a,&from,(position_t){YAW_CENTER_US+offset,PITCH_CENTER_US},YAW_FAST_US_S,PITCH_FAST_US_S);
     add_leg(&a,&from,(position_t){YAW_CENTER_US-offset,PITCH_CENTER_US},YAW_FAST_US_S,PITCH_FAST_US_S);
     return a;
 }
-static action_t plan_action(unsigned id,position_t from,tempo_t tempo) {
+static action_t plan_action_kind(unsigned id,position_t from,tempo_t tempo,bool layered) {
     if(id==3) return plan_wide(from,from.yaw>YAW_CENTER_US);
     static const int yaw_speeds[]={YAW_SLOW_US_S,YAW_MID_US_S,YAW_FAST_US_S};
     static const int pitch_speeds[]={PITCH_SLOW_US_S,PITCH_MID_US_S,PITCH_FAST_US_S};
@@ -152,7 +170,7 @@ static action_t plan_action(unsigned id,position_t from,tempo_t tempo) {
     const int ys=yaw_speeds[tempo],ps=pitch_speeds[tempo];
     a.name=names[id-1];
     from=constrain(from);
-    lower_to_level(&a,&from,ys,ps);
+    lower_to_level(&a,&from,ys,ps,true);
     int side=(id==1 || id==4)?-1:1;
     if(id<=2) {
         if((from.yaw-YAW_CENTER_US)*side<SMALL_YAW_US) {
@@ -163,47 +181,40 @@ static action_t plan_action(unsigned id,position_t from,tempo_t tempo) {
         add_leg(&a,&from,(position_t){YAW_CENTER_US,PITCH_CENTER_US},ys,ps);
     } else {
         add_leg(&a,&from,(position_t){YAW_CENTER_US+side*SIDE_UP_YAW_US,PITCH_CENTER_US},ys,ps);
-        add_leg(&a,&from,(position_t){from.yaw,SIDE_UP_PITCH_US},ys,ps);
-        add_leg(&a,&from,(position_t){YAW_CENTER_US-side*SIDE_UP_YAW_US,SIDE_UP_PITCH_US},YAW_MID_US_S,ps);
+        if(layered) {
+            add_leg(&a,&from,(position_t){from.yaw,PITCH_MIDDLE_US},ys,ps);
+            add_raised_sweep(&a,&from,ps);
+        }
+        add_leg(&a,&from,(position_t){from.yaw,PITCH_MAX_US},ys,ps);
+        add_raised_sweep(&a,&from,ps);
     }
     return a;
+}
+/* Keep u/i deterministic: they demonstrate both raised tiers. */
+static action_t plan_action(unsigned id,position_t from,tempo_t tempo) {
+    return plan_action_kind(id,from,tempo,true);
 }
 static action_t plan_recenter(position_t from) {
     action_t a={.name="manual_center"};
     from=constrain(from);
-    lower_to_level(&a,&from,YAW_MID_US_S,PITCH_MID_US_S);
+    lower_to_level(&a,&from,YAW_MID_US_S,PITCH_MID_US_S,false);
     add_leg(&a,&from,(position_t){YAW_CENTER_US,PITCH_CENTER_US},YAW_MID_US_S,PITCH_MID_US_S);
     return a;
 }
-static unsigned next_motif(schedule_t *s,position_t from,unsigned last,uint32_t ticket) {
-    if(s->slot==0) *s=(schedule_t){.left={5,5,2,4,4}};
-    unsigned chosen=0;
-    if(last==3) {
-        unsigned same=from.yaw<YAW_CENTER_US?4U:5U;
-        if(s->left[same-1]) chosen=same;
-    }
-    /* Prefer varied gestures and same-side returns; relax at the tail of a bag. */
-    for(unsigned pass=0;!chosen && pass<3;pass++) {
-        unsigned weight[ACTION_COUNT]={0},total=0;
-        for(unsigned id=1;id<=ACTION_COUNT;id++) {
-            bool small=id<=2, last_small=last>=1 && last<=2;
-            bool wrong_side=small && abs(from.yaw-YAW_CENTER_US)>=SMALL_YAW_US &&
-                ((id==1 && from.yaw>YAW_CENTER_US) || (id==2 && from.yaw<YAW_CENTER_US));
-            if(pass<2 && id==3 && last==3) continue;
-            if(pass==0 && (id==last || (small && last_small) || wrong_side)) continue;
-            weight[id-1]=s->left[id-1]; total+=weight[id-1];
-        }
-        if(!total) continue;
-        unsigned pick=ticket%total;
-        for(unsigned id=1;id<=ACTION_COUNT;id++) {
-            if(pick<weight[id-1]) { chosen=id; break; }
-            pick-=weight[id-1];
-        }
-    }
-    if(!chosen) return 1; /* Defensive; slot and remaining totals agree in normal operation. */
-    s->left[chosen-1]--;
-    s->slot=(s->slot+1U)%20U;
-    return chosen;
+/* Returning from manual elevation or an interrupted motif is not an automatic draw. */
+static action_t plan_auto_recovery(position_t from) {
+    action_t a={.name="recover_auto_level"};
+    from=constrain(from);
+    lower_to_level(&a,&from,YAW_MID_US_S,PITCH_MID_US_S,false);
+    return a;
+}
+/* Each pair of completed automatic lifts contains one direct and one layered route. */
+typedef struct { unsigned remaining; } ascent_route_t;
+static bool draw_ascent_route(ascent_route_t *bag,uint32_t ticket) {
+    if(!bag->remaining) bag->remaining=3U;
+    bool layered=bag->remaining==2U || (bag->remaining==3U && (ticket&1U));
+    bag->remaining&=~(layered?2U:1U);
+    return layered;
 }
 /* Independent shuffle: exactly one slow, two middle, one fast per four completions. */
 typedef struct { unsigned remaining; } sweep_grade_t;
@@ -223,23 +234,81 @@ static void apply_sweep_grade(action_t *a,unsigned id,position_t from,unsigned g
     for(unsigned i=0;i<a->count;i++) {
         segment_t *leg=&a->seg[i];
         bool horizontal=from.pitch==leg->to.pitch && from.yaw!=leg->to.yaw;
-        if(horizontal && (id<=2 || i+1==a->count)) {
+        bool raised=(a->raised_sweep_mask&(1U<<i))!=0;
+        bool flat=from.pitch==PITCH_CENTER_US && (id<=2 || (id==3 && i+1==a->count));
+        if(horizontal && (raised || flat)) {
             int ms=leg->duration_ms;
-            if(grade==0) ms=(ms*115+99)/100;
-            else if(grade==2 && id!=3) ms=(ms*90+99)/100;
+            if(grade==0) ms=(ms*130+99)/100;
+            else if(grade==2 && (id!=3 || raised)) ms=(ms*75+99)/100;
             leg->duration_ms=ms<MOVE_MIN_MS?MOVE_MIN_MS:ms;
         }
         from=leg->to;
     }
 }
-static tempo_t pick_auto_tempo(unsigned id,uint32_t ticket) {
-    if(id==3) return TEMPO_FAST;
-    if(id>=4) return ticket%2U?TEMPO_FAST:TEMPO_MID;
-    return TEMPO_MID;
+typedef struct {
+    uint8_t left[3];
+    unsigned last;
+    bool wide_start_high;
+    sweep_grade_t grades;
+} scan_rhythm_t;
+static unsigned draw_scan_motif(scan_rhythm_t *r,uint32_t ticket) {
+    unsigned left=r->left[0]+r->left[1]+r->left[2];
+    if(!left) {
+        r->left[0]=LEFT_HALF_QUOTA;
+        r->left[1]=RIGHT_HALF_QUOTA;
+        r->left[2]=FULL_SWEEP_QUOTA;
+        left=LEFT_HALF_QUOTA+RIGHT_HALF_QUOTA+FULL_SWEEP_QUOTA;
+    }
+    /* Avoid repeating a motif when another type remains in the bag. */
+    unsigned skip=r->last && left>r->left[r->last-1]?r->last:0;
+    unsigned pick=ticket%(left-(skip?r->left[skip-1]:0));
+    for(unsigned id=1;id<=3;id++) {
+        if(id==skip) continue;
+        if(pick<r->left[id-1]) { r->left[id-1]--; return r->last=id; }
+        pick-=r->left[id-1];
+    }
+    return 1;
 }
-static unsigned pick_hold_ms(unsigned id,uint32_t ticket) {
-    if(id>=4 && id<=ACTION_COUNT) return ticket%2U?HOLD_LONG_MS:HOLD_SHORT_MS;
-    return 0;
+static bool should_switch_layer(uint32_t ticket) {
+    return ticket%100U<LAYER_SWITCH_PERCENT;
+}
+/* Same sweep shapes, grade multipliers and easing. At height time each leg from
+ * its real movement, not a flat ±160 us path projected into the ±55 us lane. */
+static action_t plan_scan_motif(position_t from,unsigned id,unsigned grade,bool wide_start_high) {
+    if(from.pitch==PITCH_CENTER_US) {
+        action_t a=id==3?plan_wide(from,wide_start_high):plan_action_kind(id,from,TEMPO_MID,false);
+        apply_sweep_grade(&a,id,from,grade);
+        return a;
+    }
+    from=constrain(from);
+    position_t at=from;
+    action_t a={.name=id==3?"continuous_level_sweep":id==1?"small_left_home":"small_right_home"};
+    if(id==3) {
+        int edge=wide_start_high?SIDE_UP_YAW_US:-SIDE_UP_YAW_US;
+        add_leg(&a,&at,(position_t){YAW_CENTER_US+edge,from.pitch},YAW_MID_US_S,PITCH_MID_US_S);
+        a.raised_sweep_mask|=1U<<a.count;
+        add_leg(&a,&at,(position_t){YAW_CENTER_US-edge,from.pitch},YAW_MID_US_S,PITCH_MID_US_S);
+    } else {
+        int side=id==1?-1:1;
+        if((at.yaw-YAW_CENTER_US)*side<RAISED_HALF_YAW_US) {
+            add_leg(&a,&at,(position_t){YAW_CENTER_US+side*RAISED_HALF_YAW_US,from.pitch},RAISED_HALF_YAW_US_S,PITCH_MID_US_S);
+            a.pause_after_segment=a.count;
+        }
+        add_leg(&a,&at,(position_t){YAW_CENTER_US,from.pitch},RAISED_HALF_YAW_US_S,PITCH_MID_US_S);
+        a.raised_sweep_mask=(1U<<a.count)-1U;
+    }
+    apply_sweep_grade(&a,id,from,grade);
+    return a;
+}
+static unsigned lift_stages(int out[4],bool layered,bool park) {
+    unsigned n=0;
+    if(layered) out[n++]=PITCH_MIDDLE_US;
+    out[n++]=PITCH_MAX_US;
+    if(park) {
+        out[n++]=PITCH_MIDDLE_US;
+        out[n++]=PITCH_CENTER_US;
+    }
+    return n;
 }
 static const char *tempo_name(tempo_t tempo) {
     return tempo==TEMPO_SLOW?"SLOW":tempo==TEMPO_MID?"MID":"FAST";
@@ -285,21 +354,21 @@ static unsigned take_monitor_control(monitor_t *m) {
 static bool monitor_hold_idle(const monitor_t *m) { return m->hold_mode && m->pending==0; }
 static position_t jog_step(position_t from,unsigned command,int step) {
     position_t to=from;
-    const int height=PITCH_MAX_US-PITCH_CENTER_US;
     if(command==MONITOR_JOG_LEFT || command==MONITOR_JOG_RIGHT) {
         /* Stop only the moving axis at the envelope; don't drag pitch with yaw. */
-        int room=clamp(PITCH_MAX_US-from.pitch,0,height)*YAW_SWEEP_US/height;
-        int span=clamp(room,0,WIDE_DEMO_YAW_US);
+        int span=yaw_room_for_pitch(from.pitch);
         if(command==MONITOR_JOG_LEFT && from.yaw>YAW_CENTER_US-span)
             to.yaw=clamp(from.yaw-step,YAW_CENTER_US-span,from.yaw);
         if(command==MONITOR_JOG_RIGHT && from.yaw<YAW_CENTER_US+span)
             to.yaw=clamp(from.yaw+step,from.yaw,YAW_CENTER_US+span);
     } else if(command==MONITOR_JOG_UP) {
-        int yaw=from.yaw-YAW_CENTER_US,span=yaw_span(yaw);
-        int pmax=PITCH_CENTER_US+height*(span-abs(yaw))/span;
+        int yaw=abs(from.yaw-YAW_CENTER_US);
+        int pmax=yaw<=SIDE_UP_YAW_US?PITCH_MAX_US:
+            PITCH_YAW_TAPER_TOP_US-(yaw*(PITCH_YAW_TAPER_TOP_US-PITCH_CENTER_US)+YAW_SWEEP_US-1)/YAW_SWEEP_US;
         if(from.pitch<pmax) to.pitch=clamp(from.pitch+step,from.pitch,pmax);
     } else if(command==MONITOR_JOG_DOWN) {
         to.pitch=clamp(from.pitch-step,PITCH_CENTER_US,PITCH_MAX_US);
+        if(from.pitch>PITCH_MIDDLE_US && to.pitch<PITCH_MIDDLE_US) to.pitch=PITCH_MIDDLE_US;
     }
     return constrain(to);
 }
@@ -410,19 +479,88 @@ static motion_result_t move_segment(position_t *current,segment_t s,monitor_t *m
     int64_t brake=-1;
     TickType_t wake=xTaskGetTickCount();
     for(;;) {
-        if(stop_requested()) return SHUTDOWN;
+        /* NULL is the already-latched shutdown path: drain input, finish parking. */
+        if(m && stop_requested()) return SHUTDOWN;
         poll_monitor(m);
         int64_t now=esp_timer_get_time();
-        if(m->pending && brake<0) brake=now;
+        if(m && m->pending && brake<0) brake=now;
         float elapsed=(now-start)/1000.0f;
         if(brake>=0) elapsed=(brake-start)/1000.0f+brake_elapsed((now-brake)/1000.0f);
         float t=elapsed/s.duration_ms;
         *current=constrain(sample_segment(from,s,t));
-        if(t>=1.0f) { output(*current,1); return m->pending?REPLACED:FINISHED; }
+        if(t>=1.0f) { output(*current,1); return m && m->pending?REPLACED:FINISHED; }
         output(*current,0);
         if(brake>=0 && now-brake>=BRAKE_MS*1000LL) return REPLACED;
         vTaskDelayUntil(&wake,pdMS_TO_TICKS(UPDATE_MS));
     }
+}
+static motion_result_t wait_motion(unsigned ms,monitor_t *m) {
+    int64_t deadline=esp_timer_get_time()+ms*1000LL;
+    while(esp_timer_get_time()<deadline) {
+        if(stop_requested()) return SHUTDOWN;
+        poll_monitor(m);
+        if(m->pending) return REPLACED;
+        vTaskDelay(pdMS_TO_TICKS(10));
+    }
+    return FINISHED;
+}
+static motion_result_t run_action(position_t *current,const action_t *a,monitor_t *m) {
+    for(unsigned i=0;i<a->count;i++) {
+        segment_t leg=a->seg[i];
+        ESP_LOGI(TAG,"segment=%u target=%d,%d duration_ms=%d",i+1,leg.to.yaw,leg.to.pitch,leg.duration_ms);
+        motion_result_t result=move_segment(current,leg,m);
+        if(result!=FINISHED) return result;
+        if(a->pause_after_segment==i+1) {
+            result=wait_motion(SMALL_OUT_HOLD_MS,m);
+            if(result!=FINISHED) return result;
+        }
+    }
+    return FINISHED;
+}
+static motion_result_t run_scan(position_t *current,scan_rhythm_t *rhythm,monitor_t *m,unsigned forced_grade,bool entry_full) {
+    scan_rhythm_t reserved=*rhythm;
+    /* At the exact center, retain the alternating direction instead of biasing left. */
+    if((!reserved.last || entry_full) && current->yaw!=YAW_CENTER_US)
+        reserved.wide_start_high=current->yaw>YAW_CENTER_US;
+    /* The arrival sweep is a handoff, not a draw from the regular shape bag. */
+    unsigned id=entry_full?3U:draw_scan_motif(&reserved,esp_random());
+    unsigned grade=forced_grade?forced_grade-1:draw_sweep_grade(&reserved.grades,esp_random());
+    action_t action=plan_scan_motif(*current,id,grade,reserved.wide_start_high);
+    ESP_LOGI(TAG,"SCAN pitch=%d motif=%s grade=%s",current->pitch,action.name,tempo_name((tempo_t)grade));
+    motion_result_t result=run_action(current,&action,m);
+    if(result==FINISHED) {
+        if(id==3) reserved.wide_start_high=!reserved.wide_start_high;
+        *rhythm=reserved;
+    }
+    return result;
+}
+static motion_result_t run_lift(position_t *current,unsigned id,tempo_t tempo,bool layered,bool park,
+        scan_rhythm_t upper[2],monitor_t *m,unsigned forced_grade) {
+    action_t setup={0};
+    position_t from=*current;
+    int ys=tempo==TEMPO_FAST?YAW_FAST_US_S:YAW_MID_US_S;
+    lower_to_level(&setup,&from,ys,PITCH_MID_US_S,false);
+    add_leg(&setup,&from,(position_t){YAW_CENTER_US+(id==4?-SIDE_UP_YAW_US:SIDE_UP_YAW_US),PITCH_CENTER_US},ys,PITCH_MID_US_S);
+    motion_result_t result=run_action(current,&setup,m);
+    if(result!=FINISHED) return result;
+    int stages[4];
+    unsigned n=lift_stages(stages,layered,park);
+    for(unsigned i=0;i<n;i++) {
+        int pitch=stages[i];
+        ESP_LOGI(TAG,"TIER pitch=%d",pitch);
+        segment_t leg=plan_segment(*current,(position_t){current->yaw,pitch},ys,PITCH_MID_US_S);
+        result=move_segment(current,leg,m);
+        if(result!=FINISHED) return result;
+        if(pitch==PITCH_CENTER_US) continue;
+        /* Begin yaw immediately at the new pitch; no fixed idle or sweep count. */
+        bool entry_full=true;
+        do {
+            result=run_scan(current,&upper[pitch==PITCH_MAX_US],m,forced_grade,entry_full);
+            if(result!=FINISHED) return result;
+            entry_full=false;
+        } while(!should_switch_layer(esp_random()));
+    }
+    return FINISHED;
 }
 static void start_pwm(void) {
     ledc_timer_config_t timer={.speed_mode=LEDC_LOW_SPEED_MODE,
@@ -438,12 +576,12 @@ static void start_pwm(void) {
     ESP_ERROR_CHECK(gpio_set_level(BOARD_POWER_PWM_PIN,1));
     ESP_LOGI(TAG,"RUNNING: servo power ON, yaw GPIO13/ch0 pitch GPIO14/ch1");
 }
-static void home_and_standby(void) {
-    position_t center={YAW_CENTER_US,PITCH_CENTER_US};
-    /* Immediate command, not position feedback; allow motor to physically settle. */
-    output(center,1);
+static void home_and_standby(position_t current) {
+    action_t home=plan_recenter(current);
+    /* Same pitch steps as Monitor 0, with inputs disabled after the shutdown latch. */
+    for(unsigned i=0;i<home.count;i++) move_segment(&current,home.seg[i],NULL);
     ESP_LOGW(TAG,"KEY hold5s: action mode stopped; center command=%d,%d; settle_ms=%d",
-        center.yaw,center.pitch,HOME_SETTLE_MS);
+        current.yaw,current.pitch,HOME_SETTLE_MS);
     vTaskDelay(pdMS_TO_TICKS(HOME_SETTLE_MS));
     for(int i=0;i<SERVO_COUNT;i++) {
         ESP_ERROR_CHECK(ledc_stop(LEDC_LOW_SPEED_MODE,servo_channels[i],0));
@@ -463,7 +601,8 @@ static void home_and_standby(void) {
 }
 void app_main(void) {
     _Static_assert(YAW_MIN_US<YAW_CENTER_US && YAW_CENTER_US<YAW_MAX_US,"yaw limits");
-    _Static_assert(PITCH_MIN_US==PITCH_CENTER_US && PITCH_CENTER_US<PITCH_MAX_US,"pitch floor");
+    _Static_assert(PITCH_MIN_US==PITCH_CENTER_US && PITCH_MIDDLE_US==1880 &&
+        PITCH_MAX_US==1960,"pitch tiers");
     ESP_LOGW(TAG,"KEY_MODE3s/5s reset_reason=%d yaw=%d..%d pitch=%d..%d center=%d,%d",
         (int)esp_reset_reason(),YAW_MIN_US,YAW_MAX_US,PITCH_MIN_US,PITCH_MAX_US,YAW_CENTER_US,PITCH_CENTER_US);
     gpio_config_t key={.pin_bit_mask=1ULL<<BOARD_POWER_WAKEUP_PIN,.mode=GPIO_MODE_INPUT,
@@ -488,12 +627,10 @@ void app_main(void) {
         output(current,1);
         bool running=run_wait(600);
         monitor_t monitor={.tempo=TEMPO_MID,.hold_ms=HOLD_SHORT_MS,.hold_mode=false};
-        int64_t hold_until=0;
-        schedule_t schedule={0};
-        sweep_grade_t sweep_grades={0};
+        scan_rhythm_t flat_rhythm={0},upper_rhythm[2]={0};
+        ascent_route_t ascent_routes={0};
+        unsigned next_lift=(esp_random()&1U)?4U:5U;
         jog_t jog={0};
-        unsigned last=0;
-        bool wide_start_high=(esp_random()&1U)!=0;
         if(running) ESP_LOGI(TAG,"AUTO READY: 0 center | hold 1/2/3/4 jog | p pose | l/r/b/u/i actions | 5/6/7 sweep grade | a auto");
         while(running) {
             if(stop_requested()) break;
@@ -501,7 +638,6 @@ void app_main(void) {
             unsigned control=take_monitor_control(&monitor);
             if(control==MONITOR_RESUME) {
                 jog=(jog_t){0};
-                hold_until=0;
                 ESP_LOGI(TAG,"AUTO RESUMED");
                 continue;
             }
@@ -528,57 +664,45 @@ void app_main(void) {
                 vTaskDelay(pdMS_TO_TICKS(10));
                 continue;
             }
-            if(!center && !manual && now<hold_until) {
-                vTaskDelay(pdMS_TO_TICKS(10));
-                continue;
-            }
+            bool recovery=!center && !manual && current.pitch>PITCH_CENTER_US;
             jog=(jog_t){0};
-            schedule_t reserved=schedule;
-            unsigned id=center?0:manual?monitor.pending:next_motif(&reserved,current,last,esp_random());
-            tempo_t tempo=center?TEMPO_MID:manual?monitor.tempo:pick_auto_tempo(id,esp_random());
-            if(manual && monitor.sweep_select && id<=2) tempo=TEMPO_MID;
-            if(id==3) tempo=TEMPO_FAST;
-            if(id>=4 && tempo==TEMPO_SLOW) tempo=TEMPO_MID;
-            action_t action=center?plan_recenter(current):
-                (!manual && id==3)?plan_wide(current,wide_start_high):plan_action(id,current,tempo);
-            sweep_grade_t grade_reserved=sweep_grades;
-            if(!center && !manual) apply_sweep_grade(&action,id,current,draw_sweep_grade(&grade_reserved,esp_random()));
-            else if(manual && monitor.sweep_select) apply_sweep_grade(&action,id,current,monitor.sweep_select-1U);
-            action.hold_ms=id>=4?(manual?monitor.hold_ms:pick_hold_ms(id,esp_random())):0;
+            unsigned id=manual?monitor.pending:0;
             monitor.pending=0;
-            hold_until=0;
-            ESP_LOGI(TAG,"%s action=%u %s speed=%s from=%d,%d hold_ms=%u",
-                center || manual?"MANUAL":"AUTO",id,action.name,tempo_name(tempo),current.yaw,current.pitch,action.hold_ms);
-            motion_result_t result=FINISHED;
-            for(unsigned i=0;i<action.count && result==FINISHED;i++) {
-                segment_t leg=action.seg[i];
-                ESP_LOGI(TAG,"segment=%u target=%d,%d duration_ms=%d",i+1,leg.to.yaw,leg.to.pitch,leg.duration_ms);
-                result=move_segment(&current,leg,&monitor);
-                if(result==FINISHED && action.pause_after_segment==i+1) {
-                    int64_t deadline=esp_timer_get_time()+SMALL_OUT_HOLD_MS*1000LL;
-                    while(esp_timer_get_time()<deadline) {
-                        if(stop_requested()) { result=SHUTDOWN; break; }
-                        poll_monitor(&monitor);
-                        if(monitor.pending) { result=REPLACED; break; }
-                        vTaskDelay(pdMS_TO_TICKS(10));
+            motion_result_t result;
+            if(center || recovery) {
+                action_t action=center?plan_recenter(current):plan_auto_recovery(current);
+                result=run_action(&current,&action,&monitor);
+                if(center && result==FINISHED) ESP_LOGI(TAG,"TEST READY: centered at %d,%d",current.yaw,current.pitch);
+            } else if(manual) {
+                if(id>=4) {
+                    scan_rhythm_t demo[2]={0};
+                    result=run_lift(&current,id,monitor.tempo,true,false,demo,&monitor,monitor.sweep_select);
+                } else {
+                    tempo_t tempo=monitor.sweep_select && id<=2?TEMPO_MID:monitor.tempo;
+                    action_t action=plan_action(id,current,tempo);
+                    if(monitor.sweep_select) apply_sweep_grade(&action,id,current,monitor.sweep_select-1U);
+                    result=run_action(&current,&action,&monitor);
+                }
+            } else {
+                result=run_scan(&current,&flat_rhythm,&monitor,0,false);
+                if(result==FINISHED && should_switch_layer(esp_random())) {
+                    ascent_route_t reserved=ascent_routes;
+                    bool layered=draw_ascent_route(&reserved,esp_random());
+                    scan_rhythm_t upper_reserved[2]={upper_rhythm[0],upper_rhythm[1]};
+                    tempo_t tempo=(esp_random()&1U)?TEMPO_FAST:TEMPO_MID;
+                    ESP_LOGI(TAG,"AUTO LIFT side=%u layered=%d",next_lift,layered);
+                    result=run_lift(&current,next_lift,tempo,layered,true,upper_reserved,&monitor,0);
+                    if(result==FINISHED) {
+                        ascent_routes=reserved;
+                        upper_rhythm[0]=upper_reserved[0];
+                        upper_rhythm[1]=upper_reserved[1];
+                        next_lift=next_lift==4?5:4;
                     }
                 }
             }
             if(result==SHUTDOWN) break;
-            if(result==REPLACED) {
-                ESP_LOGI(TAG,"action=%u replaced at %d,%d",id,current.yaw,current.pitch);
-                continue;
-            }
-            if(center) ESP_LOGI(TAG,"TEST READY: centered at %d,%d",current.yaw,current.pitch);
-            else ESP_LOGI(TAG,"action=%u complete at %d,%d",id,current.yaw,current.pitch);
-            if(!center && !manual) {
-                schedule=reserved;
-                sweep_grades=grade_reserved;
-                last=id;
-                if(id==3) wide_start_high=current.yaw>YAW_CENTER_US;
-                if(action.hold_ms) hold_until=esp_timer_get_time()+action.hold_ms*1000LL;
-            }
+            if(result==REPLACED) ESP_LOGI(TAG,"motion interrupted at %d,%d",current.yaw,current.pitch);
         }
-        home_and_standby();
+        home_and_standby(current);
     }
 }

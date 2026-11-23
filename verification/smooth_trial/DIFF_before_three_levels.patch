@@ -1,0 +1,13 @@
+--- a/neck_random.c
++++ b/neck_random.c
+@@ -225,8 +225,8 @@
+         bool horizontal=from.pitch==leg->to.pitch && from.yaw!=leg->to.yaw;
+         if(horizontal && (id<=2 || i+1==a->count)) {
+             int ms=leg->duration_ms;
+-            if(grade==0) ms=(ms*115+99)/100;
+-            else if(grade==2 && id!=3) ms=(ms*90+99)/100;
++            if(grade==0) ms=(ms*130+99)/100;
++            else if(grade==2 && id!=3) ms=(ms*75+99)/100;
+             leg->duration_ms=ms<MOVE_MIN_MS?MOVE_MIN_MS:ms;
+         }
+         from=leg->to;

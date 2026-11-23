@@ -1,7 +1,14 @@
 #!/bin/sh
 set -eu
-baseline=before_monitor_sweep_grades.c
+baseline=before_layer_probability.c
 case "${1-}" in
+  --pre-layer-probability) baseline=before_layer_probability.c; shift;;
+  --pre-tier-residency) baseline=before_tier_residency.c; shift;;
+  --pre-upper-rhythm) baseline=before_upper_rhythm.c; shift;;
+  --pre-lift-frequency) baseline=before_lift_frequency.c; shift;;
+  --pre-three-levels) baseline=before_three_levels.c; shift;;
+  --pre-stronger-sweep) baseline=before_stronger_sweep_grades.c; shift;;
+  --no-monitor-grades) baseline=before_monitor_sweep_grades.c; shift;;
   --no-sweep-tempo) baseline=before_sweep_tempo.c; shift;;
   --no-upper-sweep) baseline=before_upper_sweep.c; shift;;
   --manual-boot) baseline=before_autoplay_boot.c; shift;;
@@ -21,7 +28,7 @@ case "${1-}" in
   --smooth) baseline=before_action_keys.c; shift;;
   --v8) baseline=baseline.c; shift;;
 esac
-[ "$#" -eq 1 ] || { printf '%s\n' 'Usage: ROLLBACK.sh [--manual-boot|--pre-measured|--motifs1310|--upper-mirror|--upper-align|--no-upper-align|--center1800|--monitor-center|--right-sweep|--yaw-max|--balanced|--recalibrated|--auto-demo|--keys|--smooth|--v8] TARGET_COPY' >&2; exit 2; }
+[ "$#" -eq 1 ] || { printf '%s\n' 'Usage: ROLLBACK.sh [--pre-layer-probability|--pre-tier-residency|--pre-upper-rhythm|--pre-lift-frequency|--pre-three-levels|--pre-stronger-sweep|--manual-boot|--pre-measured|--motifs1310|--upper-mirror|--upper-align|--no-upper-align|--center1800|--monitor-center|--right-sweep|--yaw-max|--balanced|--recalibrated|--auto-demo|--keys|--smooth|--v8] TARGET_COPY' >&2; exit 2; }
 here=$(CDPATH= cd "$(dirname "$0")" && pwd)
 case "$1" in -*) target="./$1";; *) target="$1";; esac
 [ -f "$target" ] || { printf '%s\n' 'Target must be an existing copy.' >&2; exit 2; }
