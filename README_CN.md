@@ -26,13 +26,15 @@ ESP-IDF Monitor 只发送字符，不提供松键事件：长按依赖操作系�
 
 只有平视层做左半扫、右半扫和全扫，保留原有节奏与速度档。每次完整平视扫视后，15%概率启动一次抬头并回落的动作，其余85%继续平视扫。中签后的两种上升路线各半：1800→1960us，或1800→1880→1960us。固定俯仰逐级下降：1960→1880→1800us。顶部短停200ms。
 
+每次自动半扫（含回到落点）或全扫真正结束后，在落点独立抽取额外停留：0ms占50%、2000ms占25%、3000ms占25%。半扫内部的150ms和手动动作不变；可用 `0` 打断停留。
+
 抬头不要求偏航回中：当前偏航在1445–1555us内就原位抬；若平视大扫落点超出，先在1800us水平挪到同侧最近的安全边界，然后再抬。整个抬头和回落过程偏航固定；手动高位也不允许方向键左右扫。`0` 可打断并分层归位。
 
 ## 构建和验证
-应用镜像为 `build/neck_random_s3.bin`，通过 VS Code 的 ESP-IDF Flash and Monitor 烧录整套项目。日志标签 `NECK_MOTIFS`。`verification/smooth_trial/check_vertical_only.py` 验证15%触发、锁偏航和分段回落，不代表上板执行或机械验收。
+应用镜像为 `build/neck_random_s3.bin`，通过 VS Code 的 ESP-IDF Flash and Monitor 烧录整套项目。日志标签 `NECK_MOTIFS`。`verification/smooth_trial/check_sweep_end_hold.py` 验证自动扫视末端停留与原有抬头逻辑，不代表上板执行或机械验收。
 
 ## 保留和回滚
-`verification/smooth_trial/DIFF.patch` 从 `before_vertical_only.c`（满意版：10%换层、高位仍横扫）重建当前源码。该目录 `ROLLBACK.sh TARGET_COPY` 在指定源码副本恢复上一版；不会直接改板上固件。更早版本有俯仰低于1800us的动作，上机前须核对机械范围。
+`verification/smooth_trial/DIFF.patch` 从 `before_sweep_end_hold.c`（竖直抬头版：扫视结束无额外停留）重建当前源码。该目录 `ROLLBACK.sh TARGET_COPY` 在指定源码副本恢复上一版；不会直接改板上固件。更早版本有俯仰低于1800us的动作，上机前须核对机械范围。
 
 以下为更早的历史记录：用户提交acbed7c的双舵机全行程测试源码保存在verification/before_random_v7.c。
 ROLLBACK.sh TARGET_COPY：保留之前语义，恢复最早禁用随机HOLD基线。

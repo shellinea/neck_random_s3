@@ -1531,3 +1531,59 @@ bytes=229568
 sha256=d1c64f34500bda85202898b93376736e4c6db7be26cb74e89de540c9f84451ab
 build_log=D:\Desktop\XQ_project\neck_random_s3\.variants\vertical-only\verification\smooth_trial\build_vertical_only.log
 No serial access or flashing attempted.
+
+SWEEP END HOLD TRANSACTION active=D:\Desktop\XQ_project\neck_random_s3\.variants\vertical-only\main\neck_random.c
+changed=auto half/full yaw sweep endpoint adds 0/2000/3000 ms at 50%/25%/25%; existing internal pause and lift behaviors unchanged.
+baseline_sha256=103ba4cda28474556d4db5441f44416e29c066aee174aae4789e28ff08bb6a93
+candidate_sha256=c27f159605387616c1daf3d599c6f5f71db36e37ff6761bcfe2695e14d25a4ec
+archived_parent_patch=D:\Desktop\XQ_project\neck_random_s3\.variants\vertical-only\verification\smooth_trial\DIFF_before_sweep_end_hold.patch
+archived_parent_patch_sha256=c7638db2013fd248b2b238c790a66bff23af833300b05f76f228a0d0e9f66c18
+
+SWEEP END HOLD BASELINE
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3\\.variants\\vertical-only'
+command=['D:\\Espressif\\tools\\python\\python.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\.variants\\vertical-only\\verification\\smooth_trial\\check_sweep_end_hold.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\.variants\\vertical-only\\main\\neck_random.c', '--seed', '0x5eed1234', '--moves', '20000']
+stdout='HOST C: switch gate 15/100; seeded=2966/20000; paired direct/layered=10000/10000 PASS\nHOST C: mocked PWM fixed yaw above 1800 (including jog lock); keep current yaw or nearest safe edge; direct/staged lift and descending 1960->1880->1800 PASS\nHOST C: baseline auto sweeps complete without any additional endpoint dwell\n'
+stderr=''
+exit=0
+
+SWEEP END HOLD MODIFIED CANDIDATE
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3\\.variants\\vertical-only'
+command=['D:\\Espressif\\tools\\python\\python.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\.variants\\vertical-only\\verification\\smooth_trial\\check_sweep_end_hold.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\.variants\\vertical-only\\verification\\smooth_trial\\sweep_end_hold_check_ojulxueo\\neck_random.c', '--seed', '0x5eed1234', '--moves', '20000']
+stdout='HOST C: endpoint hold choices 0/2000/3000ms = 50/25/25; seeded draws [9938, 5066, 4996]/20000 PASS\nHOST C: mocked half and full sweep end before the new delay; Monitor 0 interrupts delay; internal 150ms, lift dwell 200ms, 15% trigger and staged return preserved PASS\n'
+stderr=''
+exit=0
+
+SWEEP END HOLD ROLLBACK SCRIPT
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3\\.variants\\vertical-only\\verification\\smooth_trial\\sweep_end_hold_check_ojulxueo'
+command=['D:\\Git\\bin\\bash.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\.variants\\vertical-only\\verification\\smooth_trial\\ROLLBACK.sh', 'neck_random.c']
+stdout=''
+stderr=''
+exit=0
+rollback_sha256=103ba4cda28474556d4db5441f44416e29c066aee174aae4789e28ff08bb6a93
+
+SWEEP END HOLD ROLLBACK
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3\\.variants\\vertical-only'
+command=['D:\\Espressif\\tools\\python\\python.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\.variants\\vertical-only\\verification\\smooth_trial\\check_sweep_end_hold.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\.variants\\vertical-only\\verification\\smooth_trial\\sweep_end_hold_check_ojulxueo\\neck_random.c', '--seed', '0x5eed1234', '--moves', '20000']
+stdout='HOST C: switch gate 15/100; seeded=2966/20000; paired direct/layered=10000/10000 PASS\nHOST C: mocked PWM fixed yaw above 1800 (including jog lock); keep current yaw or nearest safe edge; direct/staged lift and descending 1960->1880->1800 PASS\nHOST C: baseline auto sweeps complete without any additional endpoint dwell\n'
+stderr=''
+exit=0
+
+SWEEP END HOLD PATCH REAPPLY
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3\\.variants\\vertical-only\\verification\\smooth_trial\\sweep_end_hold_check_ojulxueo'
+command=['D:\\Git\\cmd\\git.EXE', '-c', 'core.whitespace=cr-at-eol', 'apply', '--no-index', 'D:\\Desktop\\XQ_project\\neck_random_s3\\.variants\\vertical-only\\verification\\smooth_trial\\sweep_end_hold_check_ojulxueo\\DIFF.patch']
+stdout=''
+stderr=''
+exit=0
+SWEEP END HOLD ACTIVE sha256=c27f159605387616c1daf3d599c6f5f71db36e37ff6761bcfe2695e14d25a4ec; vertical-only baseline archived.
+
+SWEEP END HOLD ESP-IDF BUILD
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3\\.variants\\vertical-only'
+command=['D:\\Espressif\\python_env\\idf5.3_py3.11_env\\Scripts\\python.exe', 'D:\\Espressif\\frameworks\\esp-idf-v5.3.2\\tools\\idf.py', '-B', 'build', 'build']
+stdout='Executing action: all (aliases: build)\nRunning ninja in directory D:\\Desktop\\XQ_project\\neck_random_s3\\.variants\\vertical-only\\build\nExecuting "ninja all"...\n[1/9] Performing build step for \'bootloader\'\n\n[1/1] C:\\WINDOWS\\system32\\cmd.exe /C "cd /D D:\\Desktop\\XQ_project\\neck_random_s3\\.variants\\vertical-only\\build\\bootloader\\esp-idf\\esptool_py && D:\\Espressif\\python_env\\idf5.3_py3.11_env\\Scripts\\python.exe D:/Espressif/frameworks/esp-idf-v5.3.2/components/partition_table/check_sizes.py --offset 0x8000 bootloader 0x0 D:/Desktop/XQ_project/neck_random_s3/.variants/vertical-only/build/bootloader/bootloader.bin"\n\n\nBootloader binary size 0x5490 bytes. 0x2b70 bytes (34%) free.\n\n\n\n[2/9] No install step for \'bootloader\'\n\n[3/9] Completed \'bootloader\'\n\n[4/9] Building C object esp-idf/main/CMakeFiles/__idf_main.dir/neck_random.c.obj\n\n[5/9] Linking C static library esp-idf\\main\\libmain.a\n\n[6/9] Generating ld/sections.ld\n\n[7/9] Linking CXX executable neck_random_s3.elf\n\n[8/9] Generating binary image from built executable\n\nesptool.py v4.12.0\n\n\nCreating esp32s3 image...\n\n\nMerged 2 ELF sections\n\n\nSuccessfully created esp32s3 image.\n\n\nGenerated D:/Desktop/XQ_project/neck_random_s3/.variants/vertical-only/build/neck_random_s3.bin\n\n[9/9] C:\\WINDOWS\\system32\\cmd.exe /C "cd /D D:\\Desktop\\XQ_project\\neck_random_s3\\.variants\\vertical-only\\build\\esp-idf\\esptool_py && D:\\Espressif\\python_env\\idf5.3_py3.11_env\\Scripts\\python.exe D:/Espressif/frameworks/esp-idf-v5.3.2/components/partition_table/check_sizes.py --offset 0x8000 partition --type app D:/Desktop/XQ_project/neck_random_s3/.variants/vertical-only/build/partition_table/partition-table.bin D:/Desktop/XQ_project/neck_random_s3/.variants/vertical-only/build/neck_random_s3.bin"\n\nneck_random_s3.bin binary size 0x38150 bytes. Smallest app partition is 0x100000 bytes. 0xc7eb0 bytes (78%) free.\n\n\n\n\nProject build complete. To flash, run:\n idf.py flash\nor\n idf.py -p PORT flash\nor\n python -m esptool --chip esp32s3 -b 460800 --before default_reset --after hard_reset write_flash --flash_mode dio --flash_size 2MB --flash_freq 80m 0x0 build\\bootloader\\bootloader.bin 0x8000 build\\partition_table\\partition-table.bin 0x10000 build\\neck_random_s3.bin\nor from the "D:\\Desktop\\XQ_project\\neck_random_s3\\.variants\\vertical-only\\build" directory\n python -m esptool --chip esp32s3 -b 460800 --before default_reset --after hard_reset write_flash "@flash_args"\n'
+stderr='WARNING: Python interpreter "D:\\Espressif\\python_env\\idf5.3_py3.11_env\\Scripts\\python.exe" used to start idf.py is not from installed venv "D:/Espressif/python_env/idf5.3_py3.11_env"\n'
+exit=0
+firmware=D:\Desktop\XQ_project\neck_random_s3\.variants\vertical-only\build\neck_random_s3.bin
+bytes=229712
+sha256=db288c566ae591a0f873a94bde2b935490ebc39a6c19f1da91f7230917744a5f
+build_log=D:\Desktop\XQ_project\neck_random_s3\.variants\vertical-only\verification\smooth_trial\build_sweep_end_hold.log
+No serial access or flashing attempted.

@@ -464,6 +464,11 @@ static motion_result_t run_action(position_t *current,const action_t *a,monitor_
     }
     return FINISHED;
 }
+/* Add an independent endpoint dwell without changing the sweep itself. */
+static unsigned sweep_end_hold_ms(uint32_t ticket) {
+    static const unsigned holds[]={0,0,2000,3000};
+    return holds[ticket&3U];
+}
 static motion_result_t run_scan(position_t *current,scan_rhythm_t *rhythm,monitor_t *m) {
     scan_rhythm_t reserved=*rhythm;
     if(!reserved.last && current->yaw!=YAW_CENTER_US) reserved.wide_start_high=current->yaw>YAW_CENTER_US;
@@ -473,11 +478,12 @@ static motion_result_t run_scan(position_t *current,scan_rhythm_t *rhythm,monito
     apply_sweep_grade(&action,id,*current,grade);
     ESP_LOGI(TAG,"SCAN pitch=%d motif=%s grade=%s",current->pitch,action.name,tempo_name((tempo_t)grade));
     motion_result_t result=run_action(current,&action,m);
-    if(result==FINISHED) {
-        if(id==3) reserved.wide_start_high=!reserved.wide_start_high;
-        *rhythm=reserved;
-    }
-    return result;
+    if(result!=FINISHED) return result;
+    if(id==3) reserved.wide_start_high=!reserved.wide_start_high;
+    *rhythm=reserved;
+    unsigned hold=sweep_end_hold_ms(esp_random());
+    if(hold) ESP_LOGI(TAG,"SCAN end hold_ms=%u",hold);
+    return wait_motion(hold,m);
 }
 static motion_result_t run_lift(position_t *current,int requested_yaw,tempo_t tempo,bool layered,bool park,monitor_t *m) {
     action_t setup={0};

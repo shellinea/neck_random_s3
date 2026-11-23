@@ -5,3 +5,5 @@
 /verification/smooth_trial/DIFF.patch -text
 /verification/smooth_trial/DIFF_before_vertical_only.patch -text
 /verification/smooth_trial/ROLLBACK.sh text eol=lf
+/verification/smooth_trial/before_sweep_end_hold.c -text
+/verification/smooth_trial/DIFF_before_sweep_end_hold.patch -text
