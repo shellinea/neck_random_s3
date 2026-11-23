@@ -69,7 +69,7 @@ typedef struct { position_t to; path_t path; int bow_us; int duration_ms; } segm
 typedef struct { segment_t seg[4]; unsigned count,hold_ms; const char *name; unsigned pause_after_segment; } action_t;
 enum { MONITOR_CENTER=ACTION_COUNT+1, MONITOR_RESUME,
        MONITOR_JOG_LEFT, MONITOR_JOG_RIGHT, MONITOR_JOG_UP, MONITOR_JOG_DOWN, MONITOR_POSE };
-typedef struct { unsigned pending; tempo_t tempo; unsigned hold_ms; bool hold_mode; } monitor_t;
+typedef struct { unsigned pending; tempo_t tempo; unsigned hold_ms,sweep_select; bool hold_mode; } monitor_t;
 typedef struct { unsigned slot; uint8_t left[ACTION_COUNT]; } schedule_t;
 typedef struct {
     unsigned direction,phase;
@@ -116,7 +116,8 @@ static int min_duration(int delta,int speed) { return (delta*1875+speed-1)/speed
 static segment_t plan_segment(position_t from,position_t to,int yaw_speed,int pitch_speed) {
     segment_t s={.to=constrain(to),.path=LINE};
     int y=min_duration(abs(s.to.yaw-from.yaw),yaw_speed);
-    int p=min_duration(abs(s.to.pitch-from.pitch),pitch_speed);
+    (void)pitch_speed; /* Planned vertical legs always use the existing middle cap. */
+    int p=min_duration(abs(s.to.pitch-from.pitch),PITCH_MID_US_S);
     s.duration_ms=y>p?y:p;
     if(s.duration_ms<MOVE_MIN_MS) s.duration_ms=MOVE_MIN_MS;
     return s;
@@ -204,6 +205,33 @@ static unsigned next_motif(schedule_t *s,position_t from,unsigned last,uint32_t 
     s->slot=(s->slot+1U)%20U;
     return chosen;
 }
+/* Independent shuffle: exactly one slow, two middle, one fast per four completions. */
+typedef struct { unsigned remaining; } sweep_grade_t;
+static unsigned draw_sweep_grade(sweep_grade_t *bag,uint32_t ticket) {
+    static const unsigned grade[]={0,1,1,2};
+    if(!bag->remaining) bag->remaining=15;
+    unsigned n=0;
+    for(unsigned i=0;i<4;i++) if(bag->remaining&(1U<<i)) n++;
+    unsigned pick=ticket%n;
+    for(unsigned i=0;i<4;i++) if(bag->remaining&(1U<<i)) {
+        if(pick==0) { bag->remaining&=~(1U<<i); return grade[i]; }
+        pick--;
+    }
+    return 1;
+}
+static void apply_sweep_grade(action_t *a,unsigned id,position_t from,unsigned grade) {
+    for(unsigned i=0;i<a->count;i++) {
+        segment_t *leg=&a->seg[i];
+        bool horizontal=from.pitch==leg->to.pitch && from.yaw!=leg->to.yaw;
+        if(horizontal && (id<=2 || i+1==a->count)) {
+            int ms=leg->duration_ms;
+            if(grade==0) ms=(ms*115+99)/100;
+            else if(grade==2 && id!=3) ms=(ms*90+99)/100;
+            leg->duration_ms=ms<MOVE_MIN_MS?MOVE_MIN_MS:ms;
+        }
+        from=leg->to;
+    }
+}
 static tempo_t pick_auto_tempo(unsigned id,uint32_t ticket) {
     if(id==3) return TEMPO_FAST;
     if(id>=4) return ticket%2U?TEMPO_FAST:TEMPO_MID;
@@ -233,6 +261,7 @@ static bool monitor_byte(monitor_t *m,unsigned char ch) {
     if(ch=='0') m->pending=MONITOR_CENTER;
     else if((ch=='a' || ch=='A') && (m->hold_mode || m->pending==MONITOR_CENTER)) m->pending=MONITOR_RESUME;
     else if(ch>='1' && ch<='4') { m->hold_mode=true; m->pending=MONITOR_JOG_LEFT+(unsigned)(ch-'1'); }
+    else if(ch>='5' && ch<='7') { m->sweep_select=(unsigned)(ch-'5')+1U; return true; }
     else if(ch=='p' || ch=='P') { m->hold_mode=true; m->pending=MONITOR_POSE; }
     else if(ch=='l' || ch=='L') { m->hold_mode=true; m->pending=1; }
     else if(ch=='r' || ch=='R') { m->hold_mode=true; m->pending=2; }
@@ -319,7 +348,8 @@ static void poll_monitor(monitor_t *m) {
         ssize_t n=read(monitor_fds[i],bytes,sizeof(bytes));
         if(m) for(ssize_t j=0;j<n;j++) if(monitor_byte(m,bytes[j])) settings_changed=true;
     }
-    if(settings_changed) ESP_LOGI(TAG,"manual speed=%s hold_ms=%u",tempo_name(m->tempo),m->hold_ms);
+    if(settings_changed) ESP_LOGI(TAG,"manual speed=%s hold_ms=%u sweep=%s",tempo_name(m->tempo),m->hold_ms,
+        m->sweep_select?tempo_name((tempo_t)(m->sweep_select-1U)):"legacy");
 }
 /* All motion writes and key servicing run in the same FreeRTOS main task. */
 static bool shutdown_armed;
@@ -460,10 +490,11 @@ void app_main(void) {
         monitor_t monitor={.tempo=TEMPO_MID,.hold_ms=HOLD_SHORT_MS,.hold_mode=false};
         int64_t hold_until=0;
         schedule_t schedule={0};
+        sweep_grade_t sweep_grades={0};
         jog_t jog={0};
         unsigned last=0;
         bool wide_start_high=(esp_random()&1U)!=0;
-        if(running) ESP_LOGI(TAG,"AUTO READY: 0 center | hold 1/2/3/4 jog | p pose | l/r/b/u/i actions | a auto");
+        if(running) ESP_LOGI(TAG,"AUTO READY: 0 center | hold 1/2/3/4 jog | p pose | l/r/b/u/i actions | 5/6/7 sweep grade | a auto");
         while(running) {
             if(stop_requested()) break;
             poll_monitor(&monitor);
@@ -505,10 +536,14 @@ void app_main(void) {
             schedule_t reserved=schedule;
             unsigned id=center?0:manual?monitor.pending:next_motif(&reserved,current,last,esp_random());
             tempo_t tempo=center?TEMPO_MID:manual?monitor.tempo:pick_auto_tempo(id,esp_random());
+            if(manual && monitor.sweep_select && id<=2) tempo=TEMPO_MID;
             if(id==3) tempo=TEMPO_FAST;
             if(id>=4 && tempo==TEMPO_SLOW) tempo=TEMPO_MID;
             action_t action=center?plan_recenter(current):
                 (!manual && id==3)?plan_wide(current,wide_start_high):plan_action(id,current,tempo);
+            sweep_grade_t grade_reserved=sweep_grades;
+            if(!center && !manual) apply_sweep_grade(&action,id,current,draw_sweep_grade(&grade_reserved,esp_random()));
+            else if(manual && monitor.sweep_select) apply_sweep_grade(&action,id,current,monitor.sweep_select-1U);
             action.hold_ms=id>=4?(manual?monitor.hold_ms:pick_hold_ms(id,esp_random())):0;
             monitor.pending=0;
             hold_until=0;
@@ -538,6 +573,7 @@ void app_main(void) {
             else ESP_LOGI(TAG,"action=%u complete at %d,%d",id,current.yaw,current.pitch);
             if(!center && !manual) {
                 schedule=reserved;
+                sweep_grades=grade_reserved;
                 last=id;
                 if(id==3) wide_start_high=current.yaw>YAW_CENTER_US;
                 if(action.hold_ms) hold_until=esp_timer_get_time()+action.hold_ms*1000LL;

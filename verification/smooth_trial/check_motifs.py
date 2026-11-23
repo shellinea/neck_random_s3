@@ -62,7 +62,14 @@ __declspec(dllexport) int motif_monitor(void) {
         if(m.pending!=id || !m.hold_mode) return 2;
         m.pending=0;
     }
-    monitor_byte(&m,'5'); monitor_byte(&m,'6'); monitor_byte(&m,'7'); monitor_byte(&m,'8');
+#ifdef HOST_MANUAL_SWEEP_SELECT
+    for(unsigned k=0;k<3;k++) {
+        if(!monitor_byte(&m,'5'+k) || m.sweep_select!=k+1 || m.pending) return 16;
+    }
+#else
+    monitor_byte(&m,'5'); monitor_byte(&m,'6'); monitor_byte(&m,'7');
+#endif
+    monitor_byte(&m,'8');
     if(m.pending) return 3;
     monitor_byte(&m,'a');
     if(take_monitor_control(&m)!=MONITOR_RESUME || monitor_hold_idle(&m) || m.pending) return 4;
@@ -133,6 +140,7 @@ def load_harness(source):
                     ('pause_after_segment', c.c_uint)]
 
     native = support['stub_source']()
+    if 'sweep_select' in source: native += '\n#define HOST_MANUAL_SWEEP_SELECT 1\n'
     native += '\ntypedef unsigned char uint8_t;\n'
     native = native.replace('static uint32_t issued_duty[2];',
                             'static uint32_t issued_duty[2];\nstatic uint32_t min_test_pitch=~0U;')
@@ -143,9 +151,36 @@ def load_harness(source):
         '__declspec(dllexport) int monitor_test', 1)[0]
     center_pwm = center_pwm.replace('1229', '((YAW_CENTER_US*16384U+10000U)/20000U)')
     center_pwm = center_pwm.replace('(position_t){1250,1900}', '(position_t){YAW_CENTER_US-40,PITCH_CENTER_US+100}')
+    grades = r"""
+__declspec(dllexport) int tempo_grades_test(void) {
+    sweep_grade_t b={0};
+    for(unsigned k=0;k<5000;k++) {
+        unsigned totals[3]={0};
+        for(unsigned i=0;i<4;i++) totals[draw_sweep_grade(&b,k*271U+i*73U)]++;
+        if(totals[0]!=1 || totals[1]!=2 || totals[2]!=1) return 1;
+    }
+    position_t c={YAW_CENTER_US,PITCH_CENTER_US};
+    const int small[]={679,590,531}, raised[]={1356,1179,1062}, wide[]={3138,2728,2728};
+    for(unsigned g=0;g<3;g++) {
+        action_t a=plan_action(1,c,TEMPO_MID);
+        apply_sweep_grade(&a,1,c,g);
+        if(a.seg[0].duration_ms!=small[g] || a.seg[1].duration_ms!=small[g]) return 2;
+        a=plan_wide(c,false);
+        int prep=a.seg[0].duration_ms; apply_sweep_grade(&a,3,c,g);
+        if(a.seg[0].duration_ms!=prep || a.seg[1].duration_ms!=wide[g]) return 3;
+        a=plan_action(4,c,TEMPO_FAST);
+        prep=a.seg[0].duration_ms; apply_sweep_grade(&a,4,c,g);
+        if(a.seg[0].duration_ms!=prep || a.seg[1].duration_ms!=1608 || a.seg[2].duration_ms!=raised[g]) return 4;
+        a=plan_action(5,(position_t){1445,1860},TEMPO_FAST);
+        apply_sweep_grade(&a,5,(position_t){1445,1860},g);
+        if(a.seg[0].duration_ms!=1608) return 5;
+    }
+    return 0;
+}
+""" if 'draw_sweep_grade(' in source else ''
     with tempfile.TemporaryDirectory(dir=HERE) as tmp:
         src, dll = Path(tmp) / 'motif_host.c', Path(tmp) / 'motif_host.dll'
-        src.write_text(native + re.sub(r'^#include .*$', '', source, flags=re.M) + center_pwm + WRAPPERS,
+        src.write_text(native + re.sub(r'^#include .*$', '', source, flags=re.M) + center_pwm + WRAPPERS + grades,
                        encoding='utf-8')
         clang = 'D:/Espressif/tools/esp-clang/16.0.1-fe4f10a809/esp-clang/bin/clang.exe'
         cmd = [clang, '--target=x86_64-pc-windows-msvc', '-O2', '-fno-builtin', '-nostdlib',
@@ -201,6 +236,7 @@ def verify(lib, Action, Pose, Segment, args, source):
             assert sent.values() == (yaw, 1800), (yaw, pitch, sent.values())
             assert lib.motif_pitch_output(yaw, pitch) == pitch_duty_floor
 
+    print('HOST C: Monitor 5/6/7 selects sweep grade without dispatch PASS' if 'sweep_select' in source else 'HOST C: Monitor 5/6/7 ignored')
     max_load = 0.0
 
     def check_path(origin, seg):
@@ -317,10 +353,15 @@ def verify(lib, Action, Pose, Segment, args, source):
         assert tuple(block[k] for k in range(1, 6)) == QUOTA, (i, block)
     assert stats['same_after_wide'] > 0
     print("HOST C: upper sweep 1445 <-> 1555 at fixed pitch 1860, no midpoint stop PASS" if upper_sweep else "HOST C: upper peek stops after lift; no upper sweep")
+    if 'draw_sweep_grade(' in source:
+        assert (rc := lib.tempo_grades_test()) == 0, f'tempo grades failure {rc}'
+        print('HOST C: 5000 shuffled grade bags 25/50/25; pitch up/down 1608 ms; named sweep times and wide cap PASS')
+    else:
+        print('HOST C: original sweep timings; no grade bag and variable pitch cap')
     print(f'HOST C: software yaw {ymin}/{yc}/{ymax}, pitch floor/neutral/cap {pmin}/{pc}/{pmax}; below-floor requests clipped to mocked PWM duty {pitch_duty_floor}; sampled max envelope load={max_load:.3f} PASS')
     print(f'HOST C: 1/2 small side-and-return pause 150ms; 3 uninterrupted {sweep_left}<->{sweep_right} FAST; 4/5 yaw {upper_left}/{upper_right} then pitch {lift}, with prior in-place lowering when raised PASS')
     print(f'HOST C: {args.moves} auto motifs; seed={args.seed:#x}; exact quotas {list(QUOTA)} per 20, total counts={[stats["id", k] for k in range(1, 6)]}; same-side post-wide tendencies={stats["same_after_wide"]}; restored reservations={stats["reservation"]} PASS')
-    print(f'HOST C: auto terminal holds 0/200/850ms totals={[stats["hold", ms] for ms in (0, 200, 850)]}; manual 0 brake/center/hold, l/r/b/u/i motifs and a resume, 5..8 ignored, zero emitted PWM below floor PASS (stubs; no hardware)')
+    print(f'HOST C: auto terminal holds 0/200/850ms totals={[stats["hold", ms] for ms in (0, 200, 850)]}; manual 0 brake/center/hold, l/r/b/u/i motifs and a resume, zero emitted PWM below floor PASS (stubs; no hardware)')
     print(f'HOST C: manual 1/2/3/4 jog keys, immediate small single taps, sustained repeat and lease expiry, p snapshot hold, yaw {sweep_left}..{sweep_right} and fixed-axis envelope, pitch floor 1800 PASS')
 
 

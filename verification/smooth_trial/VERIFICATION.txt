@@ -1021,3 +1021,113 @@ bytes=229104
 sha256=5ef9e320383b4e76d45e6e3863f05fa89bcf4035390740119c03886bd51c8003
 build_log=D:\Desktop\XQ_project\neck_random_s3\verification\smooth_trial\build_upper_sweep.log
 No serial access or flashing attempted.
+
+SWEEP TEMPO TRANSACTION active=D:\Desktop\XQ_project\neck_random_s3\main\neck_random.c
+changed=fixed pitch cap and independent shuffled sweep grades
+baseline_sha256=7d5c5dde55ed28d71b2becd4197bb8ae9312fb4089a75cc10a6523334b3f9e5e
+candidate_sha256=6a1aa6b64d6b5257369cecf2ed605f0b1b7c11f3063322505c982c3bf012be93
+
+SWEEP TEMPO BASELINE
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3'
+command=['D:\\Espressif\\tools\\python\\python.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\check_motifs.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\main\\neck_random.c', '--seed', '0x5eed1234', '--moves', '20000']
+stdout='STARTUP: cold boot centers then enters auto; soft standby retains key wake\nHOST C: upper sweep 1445 <-> 1555 at fixed pitch 1860, no midpoint stop PASS\nHOST C: original sweep timings; no grade bag and variable pitch cap\nHOST C: software yaw 1340/1500/1660, pitch floor/neutral/cap 1800/1800/1900; below-floor requests clipped to mocked PWM duty 1475; sampled max envelope load=1.000 PASS\nHOST C: 1/2 small side-and-return pause 150ms; 3 uninterrupted 1340<->1660 FAST; 4/5 yaw 1445/1555 then pitch 1860, with prior in-place lowering when raised PASS\nHOST C: 20000 auto motifs; seed=0x5eed1234; exact quotas [5, 5, 2, 4, 4] per 20, total counts=[5000, 5000, 2000, 4000, 4000]; same-side post-wide tendencies=1742; restored reservations=158 PASS\nHOST C: auto terminal holds 0/200/850ms totals=[12000, 4011, 3989]; manual 0 brake/center/hold, l/r/b/u/i motifs and a resume, 5..8 ignored, zero emitted PWM below floor PASS (stubs; no hardware)\nHOST C: manual 1/2/3/4 jog keys, immediate small single taps, sustained repeat and lease expiry, p snapshot hold, yaw 1340..1660 and fixed-axis envelope, pitch floor 1800 PASS\n'
+stderr=''
+exit=0
+
+SWEEP TEMPO MODIFIED CANDIDATE
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3'
+command=['D:\\Espressif\\tools\\python\\python.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\check_motifs.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\measured_motifs_check_d7vl9d7n\\neck_random.c', '--seed', '0x5eed1234', '--moves', '20000']
+stdout='STARTUP: cold boot centers then enters auto; soft standby retains key wake\nHOST C: upper sweep 1445 <-> 1555 at fixed pitch 1860, no midpoint stop PASS\nHOST C: 5000 shuffled grade bags 25/50/25; pitch up/down 1608 ms; named sweep times and wide cap PASS\nHOST C: software yaw 1340/1500/1660, pitch floor/neutral/cap 1800/1800/1900; below-floor requests clipped to mocked PWM duty 1475; sampled max envelope load=1.000 PASS\nHOST C: 1/2 small side-and-return pause 150ms; 3 uninterrupted 1340<->1660 FAST; 4/5 yaw 1445/1555 then pitch 1860, with prior in-place lowering when raised PASS\nHOST C: 20000 auto motifs; seed=0x5eed1234; exact quotas [5, 5, 2, 4, 4] per 20, total counts=[5000, 5000, 2000, 4000, 4000]; same-side post-wide tendencies=1742; restored reservations=158 PASS\nHOST C: auto terminal holds 0/200/850ms totals=[12000, 4011, 3989]; manual 0 brake/center/hold, l/r/b/u/i motifs and a resume, 5..8 ignored, zero emitted PWM below floor PASS (stubs; no hardware)\nHOST C: manual 1/2/3/4 jog keys, immediate small single taps, sustained repeat and lease expiry, p snapshot hold, yaw 1340..1660 and fixed-axis envelope, pitch floor 1800 PASS\n'
+stderr=''
+exit=0
+
+SWEEP TEMPO ROLLBACK SCRIPT
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\measured_motifs_check_d7vl9d7n'
+command=['D:\\Git\\bin\\bash.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\ROLLBACK.sh', 'neck_random.c']
+stdout=''
+stderr=''
+exit=0
+rollback_sha256=7d5c5dde55ed28d71b2becd4197bb8ae9312fb4089a75cc10a6523334b3f9e5e
+
+SWEEP TEMPO ROLLBACK
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3'
+command=['D:\\Espressif\\tools\\python\\python.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\check_motifs.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\measured_motifs_check_d7vl9d7n\\neck_random.c', '--seed', '0x5eed1234', '--moves', '20000']
+stdout='STARTUP: cold boot centers then enters auto; soft standby retains key wake\nHOST C: upper sweep 1445 <-> 1555 at fixed pitch 1860, no midpoint stop PASS\nHOST C: original sweep timings; no grade bag and variable pitch cap\nHOST C: software yaw 1340/1500/1660, pitch floor/neutral/cap 1800/1800/1900; below-floor requests clipped to mocked PWM duty 1475; sampled max envelope load=1.000 PASS\nHOST C: 1/2 small side-and-return pause 150ms; 3 uninterrupted 1340<->1660 FAST; 4/5 yaw 1445/1555 then pitch 1860, with prior in-place lowering when raised PASS\nHOST C: 20000 auto motifs; seed=0x5eed1234; exact quotas [5, 5, 2, 4, 4] per 20, total counts=[5000, 5000, 2000, 4000, 4000]; same-side post-wide tendencies=1742; restored reservations=158 PASS\nHOST C: auto terminal holds 0/200/850ms totals=[12000, 4011, 3989]; manual 0 brake/center/hold, l/r/b/u/i motifs and a resume, 5..8 ignored, zero emitted PWM below floor PASS (stubs; no hardware)\nHOST C: manual 1/2/3/4 jog keys, immediate small single taps, sustained repeat and lease expiry, p snapshot hold, yaw 1340..1660 and fixed-axis envelope, pitch floor 1800 PASS\n'
+stderr=''
+exit=0
+
+SWEEP TEMPO PATCH REAPPLY
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\measured_motifs_check_d7vl9d7n'
+command=['D:\\Git\\cmd\\git.EXE', '-c', 'core.whitespace=cr-at-eol', 'apply', '--no-index', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\measured_motifs_check_d7vl9d7n\\DIFF.patch']
+stdout=''
+stderr=''
+exit=0
+SWEEP TEMPO ACTIVE sha256=6a1aa6b64d6b5257369cecf2ed605f0b1b7c11f3063322505c982c3bf012be93; motifs baseline archived.
+
+SWEEP TEMPO ESP-IDF BUILD
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3'
+command=['D:\\Espressif\\tools\\ninja\\1.12.1\\ninja.exe', '-C', 'build', '-j', '2']
+stdout='ninja: Entering directory `build\'\n[1/9] Performing build step for \'bootloader\'\n[1/1] C:\\WINDOWS\\system32\\cmd.exe /C "cd /D D:\\Desktop\\XQ_project\\neck_random_s3\\build\\bootloader\\esp-idf\\esptool_py && D:\\Espressif\\python_env\\idf5.3_py3.11_env\\Scripts\\python.exe D:/Espressif/frameworks/esp-idf-v5.3.2/components/partition_table/check_sizes.py --offset 0x8000 bootloader 0x0 D:/Desktop/XQ_project/neck_random_s3/build/bootloader/bootloader.bin"\n\nBootloader binary size 0x5490 bytes. 0x2b70 bytes (34%) free.\n\n\n[2/9] No install step for \'bootloader\'\n[3/9] Completed \'bootloader\'\n[4/9] Building C object esp-idf/main/CMakeFiles/__idf_main.dir/neck_random.c.obj\n[5/9] Linking C static library esp-idf\\main\\libmain.a\n[6/9] Generating ld/sections.ld\n[7/9] Linking CXX executable neck_random_s3.elf\n[8/9] Generating binary image from built executable\nesptool.py v4.12.0\n\nCreating esp32s3 image...\n\nMerged 2 ELF sections\n\nSuccessfully created esp32s3 image.\n\nGenerated D:/Desktop/XQ_project/neck_random_s3/build/neck_random_s3.bin\n[9/9] C:\\WINDOWS\\system32\\cmd.exe /C "cd /D D:\\Desktop\\XQ_project\\neck_random_s3\\build\\esp-idf\\esptool_py && D:\\Espressif\\python_env\\idf5.3_py3.11_env\\Scripts\\python.exe D:/Espressif/frameworks/esp-idf-v5.3.2/components/partition_table/check_sizes.py --offset 0x8000 partition --type app D:/Desktop/XQ_project/neck_random_s3/build/partition_table/partition-table.bin D:/Desktop/XQ_project/neck_random_s3/build/neck_random_s3.bin"\nneck_random_s3.bin binary size 0x38050 bytes. Smallest app partition is 0x100000 bytes. 0xc7fb0 bytes (78%) free.\n\n'
+stderr=''
+exit=0
+firmware=D:\Desktop\XQ_project\neck_random_s3\build\neck_random_s3.bin
+bytes=229456
+sha256=09e77f89e01b59cfde86fea494fb45345a8aeb47fb92a3f741f2066f22f763e6
+build_log=D:\Desktop\XQ_project\neck_random_s3\verification\smooth_trial\build_sweep_tempo.log
+No serial access or flashing attempted.
+Initial Monitor-grade verification exited 1 before activation due to generated BASELINE_SHA substitution; corrected to exact baseline digest and retried.
+First correction exited 1 due to CRLF regex line anchor; removed anchor and retried.
+
+MONITOR SWEEP GRADES TRANSACTION active=D:\Desktop\XQ_project\neck_random_s3\main\neck_random.c
+changed=Monitor 5/6/7 selection; automatic sequence unchanged
+baseline_sha256=6a1aa6b64d6b5257369cecf2ed605f0b1b7c11f3063322505c982c3bf012be93
+candidate_sha256=8cbcae6c78c8fbded499158efd88be40641a4b0767dd117fb8c947cd167c6e2e
+
+MONITOR SWEEP GRADES BASELINE
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3'
+command=['D:\\Espressif\\tools\\python\\python.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\check_motifs.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\main\\neck_random.c', '--seed', '0x5eed1234', '--moves', '20000']
+stdout='STARTUP: cold boot centers then enters auto; soft standby retains key wake\nHOST C: Monitor 5/6/7 ignored\nHOST C: upper sweep 1445 <-> 1555 at fixed pitch 1860, no midpoint stop PASS\nHOST C: 5000 shuffled grade bags 25/50/25; pitch up/down 1608 ms; named sweep times and wide cap PASS\nHOST C: software yaw 1340/1500/1660, pitch floor/neutral/cap 1800/1800/1900; below-floor requests clipped to mocked PWM duty 1475; sampled max envelope load=1.000 PASS\nHOST C: 1/2 small side-and-return pause 150ms; 3 uninterrupted 1340<->1660 FAST; 4/5 yaw 1445/1555 then pitch 1860, with prior in-place lowering when raised PASS\nHOST C: 20000 auto motifs; seed=0x5eed1234; exact quotas [5, 5, 2, 4, 4] per 20, total counts=[5000, 5000, 2000, 4000, 4000]; same-side post-wide tendencies=1742; restored reservations=158 PASS\nHOST C: auto terminal holds 0/200/850ms totals=[12000, 4011, 3989]; manual 0 brake/center/hold, l/r/b/u/i motifs and a resume, zero emitted PWM below floor PASS (stubs; no hardware)\nHOST C: manual 1/2/3/4 jog keys, immediate small single taps, sustained repeat and lease expiry, p snapshot hold, yaw 1340..1660 and fixed-axis envelope, pitch floor 1800 PASS\n'
+stderr=''
+exit=0
+
+MONITOR SWEEP GRADES MODIFIED CANDIDATE
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3'
+command=['D:\\Espressif\\tools\\python\\python.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\check_motifs.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\measured_motifs_check_l3z73hgo\\neck_random.c', '--seed', '0x5eed1234', '--moves', '20000']
+stdout='STARTUP: cold boot centers then enters auto; soft standby retains key wake\nHOST C: Monitor 5/6/7 selects sweep grade without dispatch PASS\nHOST C: upper sweep 1445 <-> 1555 at fixed pitch 1860, no midpoint stop PASS\nHOST C: 5000 shuffled grade bags 25/50/25; pitch up/down 1608 ms; named sweep times and wide cap PASS\nHOST C: software yaw 1340/1500/1660, pitch floor/neutral/cap 1800/1800/1900; below-floor requests clipped to mocked PWM duty 1475; sampled max envelope load=1.000 PASS\nHOST C: 1/2 small side-and-return pause 150ms; 3 uninterrupted 1340<->1660 FAST; 4/5 yaw 1445/1555 then pitch 1860, with prior in-place lowering when raised PASS\nHOST C: 20000 auto motifs; seed=0x5eed1234; exact quotas [5, 5, 2, 4, 4] per 20, total counts=[5000, 5000, 2000, 4000, 4000]; same-side post-wide tendencies=1742; restored reservations=158 PASS\nHOST C: auto terminal holds 0/200/850ms totals=[12000, 4011, 3989]; manual 0 brake/center/hold, l/r/b/u/i motifs and a resume, zero emitted PWM below floor PASS (stubs; no hardware)\nHOST C: manual 1/2/3/4 jog keys, immediate small single taps, sustained repeat and lease expiry, p snapshot hold, yaw 1340..1660 and fixed-axis envelope, pitch floor 1800 PASS\n'
+stderr=''
+exit=0
+
+MONITOR SWEEP GRADES ROLLBACK SCRIPT
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\measured_motifs_check_l3z73hgo'
+command=['D:\\Git\\bin\\bash.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\ROLLBACK.sh', 'neck_random.c']
+stdout=''
+stderr=''
+exit=0
+rollback_sha256=6a1aa6b64d6b5257369cecf2ed605f0b1b7c11f3063322505c982c3bf012be93
+
+MONITOR SWEEP GRADES ROLLBACK
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3'
+command=['D:\\Espressif\\tools\\python\\python.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\check_motifs.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\measured_motifs_check_l3z73hgo\\neck_random.c', '--seed', '0x5eed1234', '--moves', '20000']
+stdout='STARTUP: cold boot centers then enters auto; soft standby retains key wake\nHOST C: Monitor 5/6/7 ignored\nHOST C: upper sweep 1445 <-> 1555 at fixed pitch 1860, no midpoint stop PASS\nHOST C: 5000 shuffled grade bags 25/50/25; pitch up/down 1608 ms; named sweep times and wide cap PASS\nHOST C: software yaw 1340/1500/1660, pitch floor/neutral/cap 1800/1800/1900; below-floor requests clipped to mocked PWM duty 1475; sampled max envelope load=1.000 PASS\nHOST C: 1/2 small side-and-return pause 150ms; 3 uninterrupted 1340<->1660 FAST; 4/5 yaw 1445/1555 then pitch 1860, with prior in-place lowering when raised PASS\nHOST C: 20000 auto motifs; seed=0x5eed1234; exact quotas [5, 5, 2, 4, 4] per 20, total counts=[5000, 5000, 2000, 4000, 4000]; same-side post-wide tendencies=1742; restored reservations=158 PASS\nHOST C: auto terminal holds 0/200/850ms totals=[12000, 4011, 3989]; manual 0 brake/center/hold, l/r/b/u/i motifs and a resume, zero emitted PWM below floor PASS (stubs; no hardware)\nHOST C: manual 1/2/3/4 jog keys, immediate small single taps, sustained repeat and lease expiry, p snapshot hold, yaw 1340..1660 and fixed-axis envelope, pitch floor 1800 PASS\n'
+stderr=''
+exit=0
+
+MONITOR SWEEP GRADES PATCH REAPPLY
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\measured_motifs_check_l3z73hgo'
+command=['D:\\Git\\cmd\\git.EXE', '-c', 'core.whitespace=cr-at-eol', 'apply', '--no-index', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\measured_motifs_check_l3z73hgo\\DIFF.patch']
+stdout=''
+stderr=''
+exit=0
+MONITOR SWEEP GRADES ACTIVE sha256=8cbcae6c78c8fbded499158efd88be40641a4b0767dd117fb8c947cd167c6e2e; motifs baseline archived.
+
+MONITOR SWEEP GRADES ESP-IDF BUILD
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3'
+command=['D:\\Espressif\\tools\\ninja\\1.12.1\\ninja.exe', '-C', 'build', '-j', '2']
+stdout='ninja: Entering directory `build\'\n[1/9] Performing build step for \'bootloader\'\n[1/1] C:\\WINDOWS\\system32\\cmd.exe /C "cd /D D:\\Desktop\\XQ_project\\neck_random_s3\\build\\bootloader\\esp-idf\\esptool_py && D:\\Espressif\\python_env\\idf5.3_py3.11_env\\Scripts\\python.exe D:/Espressif/frameworks/esp-idf-v5.3.2/components/partition_table/check_sizes.py --offset 0x8000 bootloader 0x0 D:/Desktop/XQ_project/neck_random_s3/build/bootloader/bootloader.bin"\n\nBootloader binary size 0x5490 bytes. 0x2b70 bytes (34%) free.\n\n\n[2/9] No install step for \'bootloader\'\n[3/9] Completed \'bootloader\'\n[4/9] Building C object esp-idf/main/CMakeFiles/__idf_main.dir/neck_random.c.obj\n[5/9] Linking C static library esp-idf\\main\\libmain.a\n[6/9] Generating ld/sections.ld\n[7/9] Linking CXX executable neck_random_s3.elf\n[8/9] Generating binary image from built executable\nesptool.py v4.12.0\n\nCreating esp32s3 image...\n\nMerged 2 ELF sections\n\nSuccessfully created esp32s3 image.\n\nGenerated D:/Desktop/XQ_project/neck_random_s3/build/neck_random_s3.bin\n[9/9] C:\\WINDOWS\\system32\\cmd.exe /C "cd /D D:\\Desktop\\XQ_project\\neck_random_s3\\build\\esp-idf\\esptool_py && D:\\Espressif\\python_env\\idf5.3_py3.11_env\\Scripts\\python.exe D:/Espressif/frameworks/esp-idf-v5.3.2/components/partition_table/check_sizes.py --offset 0x8000 partition --type app D:/Desktop/XQ_project/neck_random_s3/build/partition_table/partition-table.bin D:/Desktop/XQ_project/neck_random_s3/build/neck_random_s3.bin"\nneck_random_s3.bin binary size 0x380d0 bytes. Smallest app partition is 0x100000 bytes. 0xc7f30 bytes (78%) free.\n\n'
+stderr=''
+exit=0
+firmware=D:\Desktop\XQ_project\neck_random_s3\build\neck_random_s3.bin
+bytes=229584
+sha256=b65809b656acbeb77d73d51a1251a5e09c3afb121e996515531557163b81afde
+build_log=D:\Desktop\XQ_project\neck_random_s3\verification\smooth_trial\build_monitor_sweep_grades.log
+No serial access or flashing attempted.

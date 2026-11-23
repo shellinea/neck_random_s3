@@ -1,7 +1,9 @@
 #!/bin/sh
 set -eu
-baseline=before_upper_sweep.c
+baseline=before_monitor_sweep_grades.c
 case "${1-}" in
+  --no-sweep-tempo) baseline=before_sweep_tempo.c; shift;;
+  --no-upper-sweep) baseline=before_upper_sweep.c; shift;;
   --manual-boot) baseline=before_autoplay_boot.c; shift;;
   --pre-measured) baseline=before_measured_motifs.c; shift;;
   --motifs1310) baseline=before_motifs_center1500.c; shift;;
