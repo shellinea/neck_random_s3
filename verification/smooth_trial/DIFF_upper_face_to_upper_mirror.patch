@@ -1,0 +1,35 @@
+--- a/neck_random.c
++++ b/neck_random.c
+@@ -55,6 +55,8 @@
+ #define MOVE_MIN_MS 400
+ #define BRAKE_MS 160
+ #define ACTION_COUNT 8U
++#define UPPER_AUTO_MIRROR_US 165
++#define UPPER_AUTO_NEAR_MIRROR_US 128
+ #define UPPER_ALIGN_PITCH_US 1920
+ #define UPPER_ALIGN_YAW_LIMIT_US 150
+ #define UPPER_ALIGN_STEP_US 10
+@@ -150,10 +152,10 @@
+ }
+ static bool upper_direction(unsigned id) { return id>=3 && id<=5; }
+ static int upper_diagonal_yaw(unsigned id,bool near) {
+-    int side=id==4?-1:1;
+-    /* After visual alignment, 4 looks to the right and 5 to the left. */
+-    if(upper_face_calibrated) side=-side*upper_face_right_sign;
+-    return upper_face_center_us+side*(near?85:110);
++    /* 4 counter-looks right and 5 counter-looks left; both mirror one midpoint. */
++    int side=(id==4?1:-1)*upper_face_right_sign;
++    int offset=upper_face_calibrated?(near?85:110):(near?UPPER_AUTO_NEAR_MIRROR_US:UPPER_AUTO_MIRROR_US);
++    return upper_face_center_us+side*offset;
+ }
+ /* Pure pitch keeps yaw when possible, otherwise only retracts within the same side. */
+ static int yaw_for_pitch(int yaw,int pitch) {
+@@ -267,7 +269,7 @@
+     unsigned id=next_direction(s,ticket);
+     if(last_wide && (id==4 || id==5)) {
+         unsigned same=from.yaw>upper_face_center_us?5U:4U;
+-        if(upper_face_calibrated && upper_face_right_sign>0) same=same==4?5U:4U;
++        if(upper_face_right_sign>0) same=same==4?5U:4U;
+         if(id!=same) {
+             unsigned preferred=s->upper[same-3]?same:3U;
+             if(s->upper[preferred-3]) {

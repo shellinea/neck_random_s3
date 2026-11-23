@@ -1,0 +1,118 @@
+--- a/neck_random.c
++++ b/neck_random.c
+@@ -13,8 +13,8 @@
+ #include "esp_timer.h"
+ #include "esp_random.h"
+ 
+-/* User-measured pulse endpoints and home positions; retain the GPIO/PWM setup.
+- * Single-axis measurements do not verify combined mechanical clearance.
++/* Operator-specified yaw center/sweep and measured pitch endpoints.
++ * The commanded yaw endpoints and combined clearance require bench verification.
+  * Key GPIO12 active HIGH: hold3s to run; release to arm hold5s shutdown.
+  * Shutdown commands center, waits1500ms, stops PWM and servo supply.
+  * Logical standby keeps GPIO21 HIGH so S3 can detect the next press.
+@@ -27,15 +27,14 @@
+ #define SERVO_COUNT 2
+ #define BOARD_POWER_EN_PIN 21
+ #define BOARD_POWER_PWM_PIN 11
+-#define YAW_CENTER_US 1500
++#define YAW_CENTER_US 1800
++#define YAW_SWEEP_US 530
+ #define PITCH_CENTER_US 1800
+-#define YAW_MEASURED_MIN_US 950
+-#define YAW_MEASURED_MAX_US 1750
+ #define PITCH_MEASURED_MIN_US 1580
+ #define PITCH_MEASURED_MAX_US 2100
+ #define LIMIT_MARGIN_US 20
+-#define YAW_MIN_US (YAW_MEASURED_MIN_US + LIMIT_MARGIN_US)
+-#define YAW_MAX_US 2030
++#define YAW_MIN_US (YAW_CENTER_US - YAW_SWEEP_US)
++#define YAW_MAX_US (YAW_CENTER_US + YAW_SWEEP_US)
+ #define PITCH_MIN_US (PITCH_MEASURED_MIN_US + LIMIT_MARGIN_US)
+ #define PITCH_MAX_US (PITCH_MEASURED_MAX_US - LIMIT_MARGIN_US)
+ #define YAW_SLOW_US_S 125
+@@ -155,7 +154,7 @@
+     switch(key) {
+     case 1:
+         a.name="left_level";
+-        to.yaw=abs(from.yaw-1310)<35?1360:1310;
++        to.yaw=abs(from.yaw-YAW_MIN_US)<35?YAW_MIN_US+50:YAW_MIN_US;
+         break;
+     case 2:
+         a.name="right_level";
+@@ -167,12 +166,12 @@
+         to.yaw=yaw_for_pitch(from.yaw,to.pitch);
+         break;
+     case 4:
+-        a.name="look_up_left"; to=(position_t){1390,1920}; path=LATE_YAW;
+-        if(abs(from.yaw-to.yaw)<20 && abs(from.pitch-to.pitch)<20) to=(position_t){1415,1950};
++        a.name="look_up_left"; to=(position_t){YAW_CENTER_US-110,1920}; path=LATE_YAW;
++        if(abs(from.yaw-to.yaw)<20 && abs(from.pitch-to.pitch)<20) to=(position_t){YAW_CENTER_US-85,1950};
+         break;
+     case 5:
+-        a.name="look_up_right"; to=(position_t){1610,1920}; path=LATE_YAW;
+-        if(abs(from.yaw-to.yaw)<20 && abs(from.pitch-to.pitch)<20) to=(position_t){1585,1950};
++        a.name="look_up_right"; to=(position_t){YAW_CENTER_US+110,1920}; path=LATE_YAW;
++        if(abs(from.yaw-to.yaw)<20 && abs(from.pitch-to.pitch)<20) to=(position_t){YAW_CENTER_US+85,1950};
+         break;
+     case 6:
+         a.name="look_down";
+@@ -180,12 +179,12 @@
+         to.yaw=yaw_for_pitch(from.yaw,to.pitch);
+         break;
+     case 7:
+-        a.name="look_down_left"; to=(position_t){1400,1725};
+-        if(abs(from.yaw-to.yaw)<20 && abs(from.pitch-to.pitch)<20) to=(position_t){1425,1750};
++        a.name="look_down_left"; to=(position_t){YAW_CENTER_US-100,1725};
++        if(abs(from.yaw-to.yaw)<20 && abs(from.pitch-to.pitch)<20) to=(position_t){YAW_CENTER_US-75,1750};
+         break;
+     case 8:
+-        a.name="look_down_right"; to=(position_t){1600,1725};
+-        if(abs(from.yaw-to.yaw)<20 && abs(from.pitch-to.pitch)<20) to=(position_t){1575,1750};
++        a.name="look_down_right"; to=(position_t){YAW_CENTER_US+100,1725};
++        if(abs(from.yaw-to.yaw)<20 && abs(from.pitch-to.pitch)<20) to=(position_t){YAW_CENTER_US+75,1750};
+         break;
+     default: a.count=0; return a;
+     }
+@@ -205,7 +204,7 @@
+     action_t a=plan_action(id,from,tempo);
+     /* Manual insertions can shift group boundaries. Keep the auto follow-up short. */
+     if(last_wide && id<=2 && action_yaw_span(from,a)>=WIDE_YAW_US) {
+-        position_t to={id==1?1380:1620,PITCH_CENTER_US};
++        position_t to={YAW_CENTER_US+(id==1?-120:120),PITCH_CENTER_US};
+         int ys=tempo==TEMPO_FAST?YAW_FAST_US_S:YAW_MID_US_S;
+         int ps=tempo==TEMPO_FAST?PITCH_FAST_US_S:PITCH_MID_US_S;
+         a.seg[0]=plan_segment(from,to,LINE,ys,ps);
+@@ -265,6 +264,10 @@
+     if(upper_direction(id)) return n<50?TEMPO_MID:TEMPO_FAST;
+     if(id<=2) return n<68?TEMPO_MID:TEMPO_FAST;
+     return TEMPO_MID;
++}
++static tempo_t tune_auto_tempo(unsigned id,tempo_t tempo,int yaw_span_us) {
++    /* Long crossings use the existing fast cap; no change to manual speed selection. */
++    return id<=2 && yaw_span_us>=800?TEMPO_FAST:tempo;
+ }
+ static unsigned pick_hold_ms(unsigned id,uint32_t ticket) {
+     return upper_direction(id) && ticket%100U>=50?HOLD_LONG_MS:HOLD_SHORT_MS;
+@@ -503,7 +506,7 @@
+                     if(!manual_center) completed=0;
+                     last_wide=false;
+                     hold_until=esp_timer_get_time()+CENTER_HOLD_MS*1000LL;
+-                    if(manual_center) ESP_LOGI(TAG,"TEST READY: centered at 1500,1800; holds until next key");
++                    if(manual_center) ESP_LOGI(TAG,"TEST READY: centered at %d,%d; holds until next key",center.to.yaw,center.to.pitch);
+                 }
+                 continue;
+             }
+@@ -513,6 +516,12 @@
+             if(upper_direction(id) && tempo==TEMPO_SLOW) tempo=TEMPO_MID;
+             action_t action=manual?plan_action(id,current,tempo):plan_scheduled_action(id,current,tempo,last_wide);
+             int span=action_yaw_span(current,action);
++            tempo_t tuned=manual?tempo:tune_auto_tempo(id,tempo,span);
++            if(tuned!=tempo) {
++                tempo=tuned;
++                action=plan_scheduled_action(id,current,tempo,last_wide);
++                span=action_yaw_span(current,action);
++            }
+             action.hold_ms=manual?monitor.hold_ms:pick_hold_ms(id,esp_random());
+             if(upper_direction(id) && action.hold_ms==HOLD_MID_MS) action.hold_ms=HOLD_SHORT_MS;
+             monitor.pending=0;

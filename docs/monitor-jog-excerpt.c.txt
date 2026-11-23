@@ -1,0 +1,27 @@
+main/neck_random.c, lines 283–297 (excerpt, not standalone)
+
+static bool jog_receive(jog_t *j,position_t *current,unsigned command,int64_t now) {
+    bool repeat=j->direction==command && now-j->last_key_at<=JOG_REPEAT_US;
+    j->direction=command;
+    j->last_key_at=now;
+    if(repeat) { j->lease_until=now+JOG_LEASE_US; return false; }
+    j->lease_until=0;
+    j->next_step=now+UPDATE_MS*1000LL;
+    return jog_apply(j,current,command,command<=MONITOR_JOG_RIGHT?4:3);
+}
+static bool jog_tick(jog_t *j,position_t *current,int64_t now) {
+    if(!j->direction || now>=j->lease_until || now<j->next_step) return false;
+    j->next_step=now+UPDATE_MS*1000LL;
+    int step=j->direction<=MONITOR_JOG_RIGHT?2:(int)(1U+(j->phase++&1U));
+    return jog_apply(j,current,j->direction,step);
+}
+
+            if(monitor.pending>=MONITOR_JOG_LEFT && monitor.pending<=MONITOR_JOG_DOWN) {
+                unsigned command=monitor.pending;
+                monitor.pending=0;
+                if(jog_receive(&jog,&current,command,now)) output(current,0);
+            }
+            bool center=control==MONITOR_CENTER;
+            bool manual=monitor.pending!=0;
+            if(!center && monitor_hold_idle(&monitor)) {
+                if(jog_tick(&jog,&current,now)) output(current,0);

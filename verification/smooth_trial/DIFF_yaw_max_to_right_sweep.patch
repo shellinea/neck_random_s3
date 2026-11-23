@@ -1,0 +1,11 @@
+--- a/neck_random.c
++++ b/neck_random.c
+@@ -158,7 +158,7 @@
+         break;
+     case 2:
+         a.name="right_level";
+-        to.yaw=abs(from.yaw-1690)<35?1640:1690;
++        to.yaw=abs(from.yaw-YAW_MAX_US)<35?YAW_MAX_US-50:YAW_MAX_US;
+         break;
+     case 3:
+         a.name="look_up";

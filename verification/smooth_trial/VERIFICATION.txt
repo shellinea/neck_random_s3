@@ -481,3 +481,435 @@ stdout='PWM readback is a register value, NOT physical pulse or servo angle feed
 stderr=''
 exit=0
 CSV verified: 7 records; right plan 2030us, 1663/16384 at 50Hz -> 2030.03us; no angle feedback.
+
+MONITOR CENTER TRANSACTION active=D:\Desktop\XQ_project\neck_random_s3\main\neck_random.c
+changed=monitor_byte(), take_monitor_control(), app_main(): 0 center/hold, a resume; 1/2/4/5 and auto schedule retained
+baseline_sha256=1d1bb9a54fd7e72d59c90c2b7977e183b8a1a5033e6ba9de7de99330ec466c70
+candidate_sha256=2b8e1344ada82554508c9ae80a646e026b466e7c4e75d1881ee866ad5903780a
+
+MONITOR CENTER BASELINE
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3'
+command=['D:\\Espressif\\tools\\python\\python.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\check_balanced.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\main\\neck_random.c', '--seed', '0x5eed1234', '--moves', '20000']
+stdout='HOST C: YAW_MAX_US=2030; yaw min/center/max=970/1500/2030us; spans -530/+530us; request 2030us -> 2030us, mocked PWM duty=1663 PASS\nHOST C: balanced 20000 auto directions; seed=0x5eed1234; total directions=[5000, 5000, 4800, 1600, 1600, 800, 600, 600]; exact quota [25, 25, 24, 8, 8, 4, 3, 3] every 100 PASS\nHOST C: fixed 10-action blocks each one lower in slots 3..8; no successive lowers; alternating horizontal quotas PASS\nHOST C: all 8 manual endpoints x 3 grades; right from center=2030us; wide=6939; successive wide pairs=2703; max sampled load=1.000; envelope PASS\nHOST C: upper pitch caps 70/90us/s and end holds 200/850ms; observed upper speed=[3926, 4074]; holds=[4020, 3980] PASS\nHOST C: exact center=(1500, 1800); after every 5 completed auto directions; center holds=300ms, 4000 simulated; snapshot/restore, PWM startup/shutdown and Monitor preemption PASS (stubs, no hardware)\nHOST C: baseline Monitor 0 ignored; direction keys only\n'
+stderr=''
+exit=0
+
+MONITOR CENTER MODIFIED CANDIDATE
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3'
+command=['D:\\Espressif\\tools\\python\\python.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\check_balanced.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\monitor_center_check_17vg7n51\\neck_random.c', '--seed', '0x5eed1234', '--moves', '20000']
+stdout='HOST C: YAW_MAX_US=2030; yaw min/center/max=970/1500/2030us; spans -530/+530us; request 2030us -> 2030us, mocked PWM duty=1663 PASS\nHOST C: balanced 20000 auto directions; seed=0x5eed1234; total directions=[5000, 5000, 4800, 1600, 1600, 800, 600, 600]; exact quota [25, 25, 24, 8, 8, 4, 3, 3] every 100 PASS\nHOST C: fixed 10-action blocks each one lower in slots 3..8; no successive lowers; alternating horizontal quotas PASS\nHOST C: all 8 manual endpoints x 3 grades; right from center=2030us; wide=6939; successive wide pairs=2703; max sampled load=1.000; envelope PASS\nHOST C: upper pitch caps 70/90us/s and end holds 200/850ms; observed upper speed=[3926, 4074]; holds=[4020, 3980] PASS\nHOST C: exact center=(1500, 1800); after every 5 completed auto directions; center holds=300ms, 4000 simulated; snapshot/restore, PWM startup/shutdown and Monitor preemption PASS (stubs, no hardware)\nHOST C: Monitor 0 brakes, centers and holds; 1/2/4/5 keep test mode; a resumes PASS\n'
+stderr=''
+exit=0
+
+MONITOR CENTER ROLLBACK SCRIPT
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\monitor_center_check_17vg7n51'
+command=['D:\\Git\\bin\\bash.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\ROLLBACK.sh', 'neck_random.c']
+stdout=''
+stderr=''
+exit=0
+rollback_sha256=1d1bb9a54fd7e72d59c90c2b7977e183b8a1a5033e6ba9de7de99330ec466c70
+
+MONITOR CENTER ROLLBACK
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3'
+command=['D:\\Espressif\\tools\\python\\python.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\check_balanced.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\monitor_center_check_17vg7n51\\neck_random.c', '--seed', '0x5eed1234', '--moves', '20000']
+stdout='HOST C: YAW_MAX_US=2030; yaw min/center/max=970/1500/2030us; spans -530/+530us; request 2030us -> 2030us, mocked PWM duty=1663 PASS\nHOST C: balanced 20000 auto directions; seed=0x5eed1234; total directions=[5000, 5000, 4800, 1600, 1600, 800, 600, 600]; exact quota [25, 25, 24, 8, 8, 4, 3, 3] every 100 PASS\nHOST C: fixed 10-action blocks each one lower in slots 3..8; no successive lowers; alternating horizontal quotas PASS\nHOST C: all 8 manual endpoints x 3 grades; right from center=2030us; wide=6939; successive wide pairs=2703; max sampled load=1.000; envelope PASS\nHOST C: upper pitch caps 70/90us/s and end holds 200/850ms; observed upper speed=[3926, 4074]; holds=[4020, 3980] PASS\nHOST C: exact center=(1500, 1800); after every 5 completed auto directions; center holds=300ms, 4000 simulated; snapshot/restore, PWM startup/shutdown and Monitor preemption PASS (stubs, no hardware)\nHOST C: baseline Monitor 0 ignored; direction keys only\n'
+stderr=''
+exit=0
+
+MONITOR CENTER PATCH REAPPLY
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\monitor_center_check_17vg7n51'
+command=['D:\\Git\\cmd\\git.EXE', '-c', 'core.whitespace=cr-at-eol', 'apply', '--no-index', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\monitor_center_check_17vg7n51\\DIFF.patch']
+stdout=''
+stderr=''
+exit=0
+MONITOR CENTER ACTIVE sha256=2b8e1344ada82554508c9ae80a646e026b466e7c4e75d1881ee866ad5903780a; balanced baseline archived.
+
+MONITOR CENTER ESP-IDF BUILD
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3'
+command=['D:\\Espressif\\tools\\ninja\\1.12.1\\ninja.exe', '-C', 'build', '-j', '2']
+stdout='ninja: Entering directory `build\'\n[1/9] Performing build step for \'bootloader\'\n[1/1] C:\\WINDOWS\\system32\\cmd.exe /C "cd /D D:\\Desktop\\XQ_project\\neck_random_s3\\build\\bootloader\\esp-idf\\esptool_py && D:\\Espressif\\python_env\\idf5.3_py3.11_env\\Scripts\\python.exe D:/Espressif/frameworks/esp-idf-v5.3.2/components/partition_table/check_sizes.py --offset 0x8000 bootloader 0x0 D:/Desktop/XQ_project/neck_random_s3/build/bootloader/bootloader.bin"\n\nBootloader binary size 0x5490 bytes. 0x2b70 bytes (34%) free.\n\n\n[2/9] No install step for \'bootloader\'\n[3/9] Completed \'bootloader\'\n[4/9] Building C object esp-idf/main/CMakeFiles/__idf_main.dir/neck_random.c.obj\n[5/9] Linking C static library esp-idf\\main\\libmain.a\n[6/9] Generating ld/sections.ld\n[7/9] Linking CXX executable neck_random_s3.elf\n[8/9] Generating binary image from built executable\nesptool.py v4.12.0\n\nCreating esp32s3 image...\n\nMerged 2 ELF sections\n\nSuccessfully created esp32s3 image.\n\nGenerated D:/Desktop/XQ_project/neck_random_s3/build/neck_random_s3.bin\n[9/9] C:\\WINDOWS\\system32\\cmd.exe /C "cd /D D:\\Desktop\\XQ_project\\neck_random_s3\\build\\esp-idf\\esptool_py && D:\\Espressif\\python_env\\idf5.3_py3.11_env\\Scripts\\python.exe D:/Espressif/frameworks/esp-idf-v5.3.2/components/partition_table/check_sizes.py --offset 0x8000 partition --type app D:/Desktop/XQ_project/neck_random_s3/build/partition_table/partition-table.bin D:/Desktop/XQ_project/neck_random_s3/build/neck_random_s3.bin"\nneck_random_s3.bin binary size 0x37e10 bytes. Smallest app partition is 0x100000 bytes. 0xc81f0 bytes (78%) free.\n\n'
+stderr=''
+exit=0
+firmware=D:\Desktop\XQ_project\neck_random_s3\build\neck_random_s3.bin
+bytes=228880
+sha256=13b90111c8ad600b3fd0b60336aced3fb69fde1f70b2a5b509ef483397e86813
+build_log=D:\Desktop\XQ_project\neck_random_s3\verification\smooth_trial\build_monitor_center.log
+No serial access or flashing attempted.
+
+CENTER1800 TRANSACTION active=D:\Desktop\XQ_project\neck_random_s3\main\neck_random.c
+changed=YAW center/bounds, mirrored horizontal/diagonal targets, scheduled horizontal follow-up, auto tempo tuning and test-center log
+baseline_sha256=2b8e1344ada82554508c9ae80a646e026b466e7c4e75d1881ee866ad5903780a
+candidate_sha256=f9f447c1ed23e20e8a936fa7f1783ce62ce2ffd5be8de284edc0f5b67479e356
+
+CENTER1800 BASELINE
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3'
+command=['D:\\Espressif\\tools\\python\\python.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\check_balanced.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\main\\neck_random.c', '--seed', '0x5eed1234', '--moves', '20000']
+stdout='HOST C: YAW_MAX_US=2030; yaw min/center/max=970/1500/2030us; spans -530/+530us; request 2030us -> 2030us, mocked PWM duty=1663 PASS\nHOST C: mocked yaw PWM duty at min/center/max=795/1229/1663 PASS\nHOST C: balanced 20000 auto directions; seed=0x5eed1234; total directions=[5000, 5000, 4800, 1600, 1600, 800, 600, 600]; exact quota [25, 25, 24, 8, 8, 4, 3, 3] every 100 PASS\nHOST C: fixed 10-action blocks each one lower in slots 3..8; no successive lowers; alternating horizontal quotas PASS\nHOST C: all 8 manual endpoints x 3 grades; left/right from center=1310/2030us; wide=6939; successive wide pairs=2703; max sampled load=1.000; envelope PASS\nHOST C: upper pitch caps 70/90us/s and end holds 200/850ms; observed upper speed=[3926, 4074]; holds=[4020, 3980] PASS\nHOST C: exact center=(1500, 1800); after every 5 completed auto directions; center holds=300ms, 4000 simulated; snapshot/restore, PWM startup/shutdown and Monitor preemption PASS (stubs, no hardware)\nHOST C: Monitor 0 brakes, centers and holds; 1/2/4/5 keep test mode; a resumes PASS\n'
+stderr=''
+exit=0
+
+CENTER1800 MODIFIED CANDIDATE
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3'
+command=['D:\\Espressif\\tools\\python\\python.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\check_balanced.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\center1800_check_p2egw0h9\\neck_random.c', '--seed', '0x5eed1234', '--moves', '20000']
+stdout='HOST C: YAW_MAX_US=2330; yaw min/center/max=1270/1800/2330us; spans -530/+530us; request 2030us -> 2030us, mocked PWM duty=1663 PASS\nHOST C: mocked yaw PWM duty at min/center/max=1040/1475/1909 PASS\nHOST C: balanced 20000 auto directions; seed=0x5eed1234; total directions=[5000, 5000, 4800, 1600, 1600, 800, 600, 600]; exact quota [25, 25, 24, 8, 8, 4, 3, 3] every 100 PASS\nHOST C: fixed 10-action blocks each one lower in slots 3..8; no successive lowers; alternating horizontal quotas PASS\nHOST C: all 8 manual endpoints x 3 grades; left/right from center=1270/2330us; wide=11197; successive wide pairs=4093; max sampled load=1.000; envelope PASS\nHOST C: symmetric manual left/right duration per grade=[[7950, 7950], [5679, 5679], [4518, 4518]]ms; successive level sweeps limited to 650us; auto level moves >=800us forced FAST=156 PASS\nHOST C: upper pitch caps 70/90us/s and end holds 200/850ms; observed upper speed=[3926, 4074]; holds=[4020, 3980] PASS\nHOST C: exact center=(1800, 1800); after every 5 completed auto directions; center holds=300ms, 4000 simulated; snapshot/restore, PWM startup/shutdown and Monitor preemption PASS (stubs, no hardware)\nHOST C: Monitor 0 brakes, centers and holds; 1/2/4/5 keep test mode; a resumes PASS\n'
+stderr=''
+exit=0
+
+CENTER1800 ROLLBACK SCRIPT
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\center1800_check_p2egw0h9'
+command=['D:\\Git\\bin\\bash.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\ROLLBACK.sh', 'neck_random.c']
+stdout=''
+stderr=''
+exit=0
+rollback_sha256=2b8e1344ada82554508c9ae80a646e026b466e7c4e75d1881ee866ad5903780a
+
+CENTER1800 ROLLBACK
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3'
+command=['D:\\Espressif\\tools\\python\\python.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\check_balanced.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\center1800_check_p2egw0h9\\neck_random.c', '--seed', '0x5eed1234', '--moves', '20000']
+stdout='HOST C: YAW_MAX_US=2030; yaw min/center/max=970/1500/2030us; spans -530/+530us; request 2030us -> 2030us, mocked PWM duty=1663 PASS\nHOST C: mocked yaw PWM duty at min/center/max=795/1229/1663 PASS\nHOST C: balanced 20000 auto directions; seed=0x5eed1234; total directions=[5000, 5000, 4800, 1600, 1600, 800, 600, 600]; exact quota [25, 25, 24, 8, 8, 4, 3, 3] every 100 PASS\nHOST C: fixed 10-action blocks each one lower in slots 3..8; no successive lowers; alternating horizontal quotas PASS\nHOST C: all 8 manual endpoints x 3 grades; left/right from center=1310/2030us; wide=6939; successive wide pairs=2703; max sampled load=1.000; envelope PASS\nHOST C: upper pitch caps 70/90us/s and end holds 200/850ms; observed upper speed=[3926, 4074]; holds=[4020, 3980] PASS\nHOST C: exact center=(1500, 1800); after every 5 completed auto directions; center holds=300ms, 4000 simulated; snapshot/restore, PWM startup/shutdown and Monitor preemption PASS (stubs, no hardware)\nHOST C: Monitor 0 brakes, centers and holds; 1/2/4/5 keep test mode; a resumes PASS\n'
+stderr=''
+exit=0
+
+CENTER1800 PATCH REAPPLY
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\center1800_check_p2egw0h9'
+command=['D:\\Git\\cmd\\git.EXE', '-c', 'core.whitespace=cr-at-eol', 'apply', '--no-index', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\center1800_check_p2egw0h9\\DIFF.patch']
+stdout=''
+stderr=''
+exit=0
+CENTER1800 ACTIVE sha256=f9f447c1ed23e20e8a936fa7f1783ce62ce2ffd5be8de284edc0f5b67479e356; center/hold baseline archived.
+
+CENTER1800 ESP-IDF BUILD
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3'
+command=['D:\\Espressif\\tools\\ninja\\1.12.1\\ninja.exe', '-C', 'build', '-j', '2']
+stdout='ninja: Entering directory `build\'\n[1/9] Performing build step for \'bootloader\'\n[1/1] C:\\WINDOWS\\system32\\cmd.exe /C "cd /D D:\\Desktop\\XQ_project\\neck_random_s3\\build\\bootloader\\esp-idf\\esptool_py && D:\\Espressif\\python_env\\idf5.3_py3.11_env\\Scripts\\python.exe D:/Espressif/frameworks/esp-idf-v5.3.2/components/partition_table/check_sizes.py --offset 0x8000 bootloader 0x0 D:/Desktop/XQ_project/neck_random_s3/build/bootloader/bootloader.bin"\n\nBootloader binary size 0x5490 bytes. 0x2b70 bytes (34%) free.\n\n\n[2/9] No install step for \'bootloader\'\n[3/9] Completed \'bootloader\'\n[4/9] Building C object esp-idf/main/CMakeFiles/__idf_main.dir/neck_random.c.obj\n[5/9] Linking C static library esp-idf\\main\\libmain.a\n[6/9] Generating ld/sections.ld\n[7/9] Linking CXX executable neck_random_s3.elf\n[8/9] Generating binary image from built executable\nesptool.py v4.12.0\n\nCreating esp32s3 image...\n\nMerged 2 ELF sections\n\nSuccessfully created esp32s3 image.\n\nGenerated D:/Desktop/XQ_project/neck_random_s3/build/neck_random_s3.bin\n[9/9] C:\\WINDOWS\\system32\\cmd.exe /C "cd /D D:\\Desktop\\XQ_project\\neck_random_s3\\build\\esp-idf\\esptool_py && D:\\Espressif\\python_env\\idf5.3_py3.11_env\\Scripts\\python.exe D:/Espressif/frameworks/esp-idf-v5.3.2/components/partition_table/check_sizes.py --offset 0x8000 partition --type app D:/Desktop/XQ_project/neck_random_s3/build/partition_table/partition-table.bin D:/Desktop/XQ_project/neck_random_s3/build/neck_random_s3.bin"\nneck_random_s3.bin binary size 0x37eb0 bytes. Smallest app partition is 0x100000 bytes. 0xc8150 bytes (78%) free.\n\n'
+stderr=''
+exit=0
+firmware=D:\Desktop\XQ_project\neck_random_s3\build\neck_random_s3.bin
+bytes=229040
+sha256=58abb364084f9cb324de65fd7ad6eca2cd089df038cfb4ee57c1e8145138c5e8
+build_log=D:\Desktop\XQ_project\neck_random_s3\verification\smooth_trial\build_center1800.log
+No serial access or flashing attempted.
+
+CENTER1310 TRANSACTION active=D:\Desktop\XQ_project\neck_random_s3\main\neck_random.c
+changed=YAW_CENTER_US only: 1800 -> 1310 us; unchanged +/-530 sweep derives 780..1840 us
+baseline_sha256=f9f447c1ed23e20e8a936fa7f1783ce62ce2ffd5be8de284edc0f5b67479e356
+candidate_sha256=64c5d3c8643af406b55045695bc8fb5009b9dd96a37305da29c540b7c6dc3598
+
+CENTER1310 BASELINE
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3'
+command=['D:\\Espressif\\tools\\python\\python.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\check_balanced.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\main\\neck_random.c', '--seed', '0x5eed1234', '--moves', '20000']
+stdout='HOST C: YAW_MAX_US=2330; yaw min/center/max=1270/1800/2330us; spans -530/+530us; request 2030us -> 2030us, mocked PWM duty=1663 PASS\nHOST C: mocked yaw PWM duty at min/center/max=1040/1475/1909 PASS\nHOST C: balanced 20000 auto directions; seed=0x5eed1234; total directions=[5000, 5000, 4800, 1600, 1600, 800, 600, 600]; exact quota [25, 25, 24, 8, 8, 4, 3, 3] every 100 PASS\nHOST C: fixed 10-action blocks each one lower in slots 3..8; no successive lowers; alternating horizontal quotas PASS\nHOST C: all 8 manual endpoints x 3 grades; left/right from center=1270/2330us; wide=11197; successive wide pairs=4093; max sampled load=1.000; envelope PASS\nHOST C: symmetric manual left/right duration per grade=[[7950, 7950], [5679, 5679], [4518, 4518]]ms; successive level sweeps limited to 650us; auto level moves >=800us forced FAST=156 PASS\nHOST C: upper pitch caps 70/90us/s and end holds 200/850ms; observed upper speed=[3926, 4074]; holds=[4020, 3980] PASS\nHOST C: exact center=(1800, 1800); after every 5 completed auto directions; center holds=300ms, 4000 simulated; snapshot/restore, PWM startup/shutdown and Monitor preemption PASS (stubs, no hardware)\nHOST C: Monitor 0 brakes, centers and holds; 1/2/4/5 keep test mode; a resumes PASS\n'
+stderr=''
+exit=0
+
+CENTER1310 MODIFIED CANDIDATE
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3'
+command=['D:\\Espressif\\tools\\python\\python.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\check_balanced.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\center1310_check_4qa9w1la\\neck_random.c', '--seed', '0x5eed1234', '--moves', '20000']
+stdout='HOST C: YAW_MAX_US=1840; yaw min/center/max=780/1310/1840us; spans -530/+530us; request 2030us -> 1840us, mocked PWM duty=1507 PASS\nHOST C: mocked yaw PWM duty at min/center/max=639/1073/1507 PASS\nHOST C: balanced 20000 auto directions; seed=0x5eed1234; total directions=[5000, 5000, 4800, 1600, 1600, 800, 600, 600]; exact quota [25, 25, 24, 8, 8, 4, 3, 3] every 100 PASS\nHOST C: fixed 10-action blocks each one lower in slots 3..8; no successive lowers; alternating horizontal quotas PASS\nHOST C: all 8 manual endpoints x 3 grades; left/right from center=780/1840us; wide=11197; successive wide pairs=4093; max sampled load=1.000; envelope PASS\nHOST C: symmetric manual left/right duration per grade=[[7950, 7950], [5679, 5679], [4518, 4518]]ms; successive level sweeps limited to 650us; auto level moves >=800us forced FAST=156 PASS\nHOST C: upper pitch caps 70/90us/s and end holds 200/850ms; observed upper speed=[3926, 4074]; holds=[4020, 3980] PASS\nHOST C: exact center=(1310, 1800); after every 5 completed auto directions; center holds=300ms, 4000 simulated; snapshot/restore, PWM startup/shutdown and Monitor preemption PASS (stubs, no hardware)\nHOST C: Monitor 0 brakes, centers and holds; 1/2/4/5 keep test mode; a resumes PASS\n'
+stderr=''
+exit=0
+
+CENTER1310 ROLLBACK SCRIPT
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\center1310_check_4qa9w1la'
+command=['D:\\Git\\bin\\bash.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\ROLLBACK.sh', 'neck_random.c']
+stdout=''
+stderr=''
+exit=0
+rollback_sha256=f9f447c1ed23e20e8a936fa7f1783ce62ce2ffd5be8de284edc0f5b67479e356
+
+CENTER1310 ROLLBACK
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3'
+command=['D:\\Espressif\\tools\\python\\python.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\check_balanced.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\center1310_check_4qa9w1la\\neck_random.c', '--seed', '0x5eed1234', '--moves', '20000']
+stdout='HOST C: YAW_MAX_US=2330; yaw min/center/max=1270/1800/2330us; spans -530/+530us; request 2030us -> 2030us, mocked PWM duty=1663 PASS\nHOST C: mocked yaw PWM duty at min/center/max=1040/1475/1909 PASS\nHOST C: balanced 20000 auto directions; seed=0x5eed1234; total directions=[5000, 5000, 4800, 1600, 1600, 800, 600, 600]; exact quota [25, 25, 24, 8, 8, 4, 3, 3] every 100 PASS\nHOST C: fixed 10-action blocks each one lower in slots 3..8; no successive lowers; alternating horizontal quotas PASS\nHOST C: all 8 manual endpoints x 3 grades; left/right from center=1270/2330us; wide=11197; successive wide pairs=4093; max sampled load=1.000; envelope PASS\nHOST C: symmetric manual left/right duration per grade=[[7950, 7950], [5679, 5679], [4518, 4518]]ms; successive level sweeps limited to 650us; auto level moves >=800us forced FAST=156 PASS\nHOST C: upper pitch caps 70/90us/s and end holds 200/850ms; observed upper speed=[3926, 4074]; holds=[4020, 3980] PASS\nHOST C: exact center=(1800, 1800); after every 5 completed auto directions; center holds=300ms, 4000 simulated; snapshot/restore, PWM startup/shutdown and Monitor preemption PASS (stubs, no hardware)\nHOST C: Monitor 0 brakes, centers and holds; 1/2/4/5 keep test mode; a resumes PASS\n'
+stderr=''
+exit=0
+
+CENTER1310 PATCH REAPPLY
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\center1310_check_4qa9w1la'
+command=['D:\\Git\\cmd\\git.EXE', '-c', 'core.whitespace=cr-at-eol', 'apply', '--no-index', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\center1310_check_4qa9w1la\\DIFF.patch']
+stdout=''
+stderr=''
+exit=0
+CENTER1310 ACTIVE sha256=64c5d3c8643af406b55045695bc8fb5009b9dd96a37305da29c540b7c6dc3598; center1800 baseline archived.
+
+CENTER1310 ESP-IDF BUILD
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3'
+command=['D:\\Espressif\\tools\\ninja\\1.12.1\\ninja.exe', '-C', 'build', '-j', '2']
+stdout='ninja: Entering directory `build\'\n[1/9] Performing build step for \'bootloader\'\n[1/1] C:\\WINDOWS\\system32\\cmd.exe /C "cd /D D:\\Desktop\\XQ_project\\neck_random_s3\\build\\bootloader\\esp-idf\\esptool_py && D:\\Espressif\\python_env\\idf5.3_py3.11_env\\Scripts\\python.exe D:/Espressif/frameworks/esp-idf-v5.3.2/components/partition_table/check_sizes.py --offset 0x8000 bootloader 0x0 D:/Desktop/XQ_project/neck_random_s3/build/bootloader/bootloader.bin"\n\nBootloader binary size 0x5490 bytes. 0x2b70 bytes (34%) free.\n\n\n[2/9] No install step for \'bootloader\'\n[3/9] Completed \'bootloader\'\n[4/9] Building C object esp-idf/main/CMakeFiles/__idf_main.dir/neck_random.c.obj\n[5/9] Linking C static library esp-idf\\main\\libmain.a\n[6/9] Generating ld/sections.ld\n[7/9] Linking CXX executable neck_random_s3.elf\n[8/9] Generating binary image from built executable\nesptool.py v4.12.0\n\nCreating esp32s3 image...\n\nMerged 2 ELF sections\n\nSuccessfully created esp32s3 image.\n\nGenerated D:/Desktop/XQ_project/neck_random_s3/build/neck_random_s3.bin\n[9/9] C:\\WINDOWS\\system32\\cmd.exe /C "cd /D D:\\Desktop\\XQ_project\\neck_random_s3\\build\\esp-idf\\esptool_py && D:\\Espressif\\python_env\\idf5.3_py3.11_env\\Scripts\\python.exe D:/Espressif/frameworks/esp-idf-v5.3.2/components/partition_table/check_sizes.py --offset 0x8000 partition --type app D:/Desktop/XQ_project/neck_random_s3/build/partition_table/partition-table.bin D:/Desktop/XQ_project/neck_random_s3/build/neck_random_s3.bin"\nneck_random_s3.bin binary size 0x37ec0 bytes. Smallest app partition is 0x100000 bytes. 0xc8140 bytes (78%) free.\n\n'
+stderr=''
+exit=0
+firmware=D:\Desktop\XQ_project\neck_random_s3\build\neck_random_s3.bin
+bytes=229056
+sha256=90a44af7d33aa5b66a55548278641f66c420d43bec5ad023c0267cc5739f66cb
+build_log=D:\Desktop\XQ_project\neck_random_s3\verification\smooth_trial\build_center1310.log
+No serial access or flashing attempted.
+
+UPPER FACE TRANSACTION active=D:\Desktop\XQ_project\neck_random_s3\main\neck_random.c
+changed=upper-facing trajectory planning, upper-choice selection, Monitor calibration; yaw/pitch limits and quota data unchanged
+baseline_sha256=64c5d3c8643af406b55045695bc8fb5009b9dd96a37305da29c540b7c6dc3598
+candidate_sha256=4af34c8325040eb16159e3f4b5e4b8b9ffbcda380198061a7852550bc71ee3de
+
+UPPER FACE BASELINE
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3'
+command=['D:\\Espressif\\tools\\python\\python.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\check_balanced.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\main\\neck_random.c', '--seed', '0x5eed1234', '--moves', '20000']
+stdout='HOST C: YAW_MAX_US=1840; yaw min/center/max=780/1310/1840us; spans -530/+530us; request 2030us -> 1840us, mocked PWM duty=1507 PASS\nHOST C: mocked yaw PWM duty at min/center/max=639/1073/1507 PASS\nHOST C: balanced 20000 auto directions; seed=0x5eed1234; total directions=[5000, 5000, 4800, 1600, 1600, 800, 600, 600]; exact quota [25, 25, 24, 8, 8, 4, 3, 3] every 100 PASS\nHOST C: fixed 10-action blocks each one lower in slots 3..8; no successive lowers; alternating horizontal quotas PASS\nHOST C: all 8 manual endpoints x 3 grades; left/right from center=780/1840us; wide=11197; successive wide pairs=4093; max sampled load=1.000; envelope PASS\nHOST C: symmetric manual left/right duration per grade=[[7950, 7950], [5679, 5679], [4518, 4518]]ms; successive level sweeps limited to 650us; auto level moves >=800us forced FAST=156 PASS\nHOST C: upper pitch caps 70/90us/s and end holds 200/850ms; observed upper speed=[3926, 4074]; holds=[4020, 3980] PASS\nHOST C: exact center=(1310, 1800); after every 5 completed auto directions; center holds=300ms, 4000 simulated; snapshot/restore, PWM startup/shutdown and Monitor preemption PASS (stubs, no hardware)\nHOST C: Monitor 0 brakes, centers and holds; 1/2/4/5 keep test mode; a resumes PASS\nHOST C: baseline u/j/k/c/v ignored; uncalibrated diagonal poses remain active\n'
+stderr=''
+exit=0
+
+UPPER FACE MODIFIED CANDIDATE
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3'
+command=['D:\\Espressif\\tools\\python\\python.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\check_balanced.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\upper_face_check_jj9va94e\\neck_random.c', '--seed', '0x5eed1234', '--moves', '20000']
+stdout='HOST C: YAW_MAX_US=1840; yaw min/center/max=780/1310/1840us; spans -530/+530us; request 2030us -> 1840us, mocked PWM duty=1507 PASS\nHOST C: mocked yaw PWM duty at min/center/max=639/1073/1507 PASS\nHOST C: balanced 20000 auto directions; seed=0x5eed1234; total directions=[5000, 5000, 4800, 1600, 1600, 800, 600, 600]; exact quota [25, 25, 24, 8, 8, 4, 3, 3] every 100 PASS\nHOST C: fixed 10-action blocks each one lower in slots 3..8; no successive lowers; alternating horizontal quotas PASS\nHOST C: all 8 manual endpoints x 3 grades; left/right from center=780/1840us; wide=11197; successive wide pairs=4093; max sampled load=1.000; envelope PASS\nHOST C: symmetric manual left/right duration per grade=[[7950, 7950], [5679, 5679], [4518, 4518]]ms; successive level sweeps limited to 650us; auto level moves >=800us forced FAST=156 PASS\nHOST C: upper pitch caps 70/90us/s and end holds 200/850ms; observed upper speed=[3926, 4074]; holds=[4020, 3980] PASS\nHOST C: exact center=(1310, 1800); after every 5 completed auto directions; center holds=300ms, 4000 simulated; snapshot/restore, PWM startup/shutdown and Monitor preemption PASS (stubs, no hardware)\nHOST C: Monitor 0 brakes, centers and holds; 1/2/4/5 keep test mode; a resumes PASS\nHOST C: Monitor u brakes/aims at pitch 1920; j/k +/-10us and +/-150us bounded; c/v reject unsettled and apply mirrored 4/5; 0/a unchanged PASS\n'
+stderr=''
+exit=0
+
+UPPER FACE ROLLBACK SCRIPT
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\upper_face_check_jj9va94e'
+command=['D:\\Git\\bin\\bash.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\ROLLBACK.sh', 'neck_random.c']
+stdout=''
+stderr=''
+exit=0
+rollback_sha256=64c5d3c8643af406b55045695bc8fb5009b9dd96a37305da29c540b7c6dc3598
+
+UPPER FACE ROLLBACK
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3'
+command=['D:\\Espressif\\tools\\python\\python.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\check_balanced.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\upper_face_check_jj9va94e\\neck_random.c', '--seed', '0x5eed1234', '--moves', '20000']
+stdout='HOST C: YAW_MAX_US=1840; yaw min/center/max=780/1310/1840us; spans -530/+530us; request 2030us -> 1840us, mocked PWM duty=1507 PASS\nHOST C: mocked yaw PWM duty at min/center/max=639/1073/1507 PASS\nHOST C: balanced 20000 auto directions; seed=0x5eed1234; total directions=[5000, 5000, 4800, 1600, 1600, 800, 600, 600]; exact quota [25, 25, 24, 8, 8, 4, 3, 3] every 100 PASS\nHOST C: fixed 10-action blocks each one lower in slots 3..8; no successive lowers; alternating horizontal quotas PASS\nHOST C: all 8 manual endpoints x 3 grades; left/right from center=780/1840us; wide=11197; successive wide pairs=4093; max sampled load=1.000; envelope PASS\nHOST C: symmetric manual left/right duration per grade=[[7950, 7950], [5679, 5679], [4518, 4518]]ms; successive level sweeps limited to 650us; auto level moves >=800us forced FAST=156 PASS\nHOST C: upper pitch caps 70/90us/s and end holds 200/850ms; observed upper speed=[3926, 4074]; holds=[4020, 3980] PASS\nHOST C: exact center=(1310, 1800); after every 5 completed auto directions; center holds=300ms, 4000 simulated; snapshot/restore, PWM startup/shutdown and Monitor preemption PASS (stubs, no hardware)\nHOST C: Monitor 0 brakes, centers and holds; 1/2/4/5 keep test mode; a resumes PASS\nHOST C: baseline u/j/k/c/v ignored; uncalibrated diagonal poses remain active\n'
+stderr=''
+exit=0
+
+UPPER FACE PATCH REAPPLY
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\upper_face_check_jj9va94e'
+command=['D:\\Git\\cmd\\git.EXE', '-c', 'core.whitespace=cr-at-eol', 'apply', '--no-index', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\upper_face_check_jj9va94e\\DIFF.patch']
+stdout=''
+stderr=''
+exit=0
+UPPER FACE ACTIVE sha256=4af34c8325040eb16159e3f4b5e4b8b9ffbcda380198061a7852550bc71ee3de; center1310 baseline archived.
+
+UPPER FACE ESP-IDF BUILD
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3'
+command=['D:\\Espressif\\tools\\ninja\\1.12.1\\ninja.exe', '-C', 'build', '-j', '2']
+stdout='ninja: Entering directory `build\'\n[1/9] Performing build step for \'bootloader\'\n[1/1] C:\\WINDOWS\\system32\\cmd.exe /C "cd /D D:\\Desktop\\XQ_project\\neck_random_s3\\build\\bootloader\\esp-idf\\esptool_py && D:\\Espressif\\python_env\\idf5.3_py3.11_env\\Scripts\\python.exe D:/Espressif/frameworks/esp-idf-v5.3.2/components/partition_table/check_sizes.py --offset 0x8000 bootloader 0x0 D:/Desktop/XQ_project/neck_random_s3/build/bootloader/bootloader.bin"\n\nBootloader binary size 0x5490 bytes. 0x2b70 bytes (34%) free.\n\n\n[2/9] No install step for \'bootloader\'\n[3/9] Completed \'bootloader\'\n[4/9] Building C object esp-idf/main/CMakeFiles/__idf_main.dir/neck_random.c.obj\n[5/9] Linking C static library esp-idf\\main\\libmain.a\n[6/9] Generating ld/sections.ld\n[7/9] Linking CXX executable neck_random_s3.elf\n[8/9] Generating binary image from built executable\nesptool.py v4.12.0\n\nCreating esp32s3 image...\n\nMerged 2 ELF sections\n\nSuccessfully created esp32s3 image.\n\nGenerated D:/Desktop/XQ_project/neck_random_s3/build/neck_random_s3.bin\n[9/9] C:\\WINDOWS\\system32\\cmd.exe /C "cd /D D:\\Desktop\\XQ_project\\neck_random_s3\\build\\esp-idf\\esptool_py && D:\\Espressif\\python_env\\idf5.3_py3.11_env\\Scripts\\python.exe D:/Espressif/frameworks/esp-idf-v5.3.2/components/partition_table/check_sizes.py --offset 0x8000 partition --type app D:/Desktop/XQ_project/neck_random_s3/build/partition_table/partition-table.bin D:/Desktop/XQ_project/neck_random_s3/build/neck_random_s3.bin"\nneck_random_s3.bin binary size 0x38220 bytes. Smallest app partition is 0x100000 bytes. 0xc7de0 bytes (78%) free.\n\n'
+stderr=''
+exit=0
+firmware=D:\Desktop\XQ_project\neck_random_s3\build\neck_random_s3.bin
+bytes=229920
+sha256=0a91141762e458425df262e130b36a2aa61d845a9407cf40bd00a174acdbbf45
+build_log=D:\Desktop\XQ_project\neck_random_s3\verification\smooth_trial\build_upper_face.log
+No serial access or flashing attempted.
+
+UPPER MIRROR TRANSACTION active=D:\Desktop\XQ_project\neck_random_s3\main\neck_random.c
+changed=upper_diagonal_yaw() mirrored offsets 165/128 us, upper scheduler side check only
+baseline_sha256=4af34c8325040eb16159e3f4b5e4b8b9ffbcda380198061a7852550bc71ee3de
+candidate_sha256=0e7708c8c49b1ca53e62cd58e148e22d1deda98aed23f2c2f0fdf5416f674828
+
+UPPER MIRROR BASELINE
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3'
+command=['D:\\Espressif\\tools\\python\\python.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\check_balanced.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\main\\neck_random.c', '--seed', '0x5eed1234', '--moves', '20000']
+stdout='HOST C: YAW_MAX_US=1840; yaw min/center/max=780/1310/1840us; spans -530/+530us; request 2030us -> 1840us, mocked PWM duty=1507 PASS\nHOST C: mocked yaw PWM duty at min/center/max=639/1073/1507 PASS\nHOST C: balanced 20000 auto directions; seed=0x5eed1234; total directions=[5000, 5000, 4800, 1600, 1600, 800, 600, 600]; exact quota [25, 25, 24, 8, 8, 4, 3, 3] every 100 PASS\nHOST C: fixed 10-action blocks each one lower in slots 3..8; no successive lowers; alternating horizontal quotas PASS\nHOST C: all 8 manual endpoints x 3 grades; left/right from center=780/1840us; wide=11197; successive wide pairs=4093; max sampled load=1.000; envelope PASS\nHOST C: default 4/5 yaw=1200/1420us at pitch 1920us; near yaw span=85us; 4/5 center-start durations=[[3215, 3215], [3215, 3215], [2500, 2500]]ms PASS\nHOST C: symmetric manual left/right duration per grade=[[7950, 7950], [5679, 5679], [4518, 4518]]ms; successive level sweeps limited to 650us; auto level moves >=800us forced FAST=156 PASS\nHOST C: upper pitch caps 70/90us/s and end holds 200/850ms; observed upper speed=[3926, 4074]; holds=[4020, 3980] PASS\nHOST C: exact center=(1310, 1800); after every 5 completed auto directions; center holds=300ms, 4000 simulated; snapshot/restore, PWM startup/shutdown and Monitor preemption PASS (stubs, no hardware)\nHOST C: Monitor 0 brakes, centers and holds; 1/2/4/5 keep test mode; a resumes PASS\nHOST C: Monitor u brakes/aims at pitch 1920; j/k +/-10us and +/-150us bounded; c/v reject unsettled and apply mirrored 4/5; 0/a unchanged PASS\n'
+stderr=''
+exit=0
+
+UPPER MIRROR MODIFIED CANDIDATE
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3'
+command=['D:\\Espressif\\tools\\python\\python.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\check_balanced.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\upper_mirror_check_xtppop4h\\neck_random.c', '--seed', '0x5eed1234', '--moves', '20000']
+stdout='HOST C: YAW_MAX_US=1840; yaw min/center/max=780/1310/1840us; spans -530/+530us; request 2030us -> 1840us, mocked PWM duty=1507 PASS\nHOST C: mocked yaw PWM duty at min/center/max=639/1073/1507 PASS\nHOST C: balanced 20000 auto directions; seed=0x5eed1234; total directions=[5000, 5000, 4800, 1600, 1600, 800, 600, 600]; exact quota [25, 25, 24, 8, 8, 4, 3, 3] every 100 PASS\nHOST C: fixed 10-action blocks each one lower in slots 3..8; no successive lowers; alternating horizontal quotas PASS\nHOST C: all 8 manual endpoints x 3 grades; left/right from center=780/1840us; wide=11193; successive wide pairs=4090; max sampled load=1.000; envelope PASS\nHOST C: default 4/5 yaw=1475/1145us at pitch 1920us; near yaw span=128us; 4/5 center-start durations=[[3215, 3215], [3215, 3215], [2500, 2500]]ms PASS\nHOST C: symmetric manual left/right duration per grade=[[7950, 7950], [5679, 5679], [4518, 4518]]ms; successive level sweeps limited to 650us; auto level moves >=800us forced FAST=156 PASS\nHOST C: upper pitch caps 70/90us/s and end holds 200/850ms; observed upper speed=[3926, 4074]; holds=[4020, 3980] PASS\nHOST C: exact center=(1310, 1800); after every 5 completed auto directions; center holds=300ms, 4000 simulated; snapshot/restore, PWM startup/shutdown and Monitor preemption PASS (stubs, no hardware)\nHOST C: Monitor 0 brakes, centers and holds; 1/2/4/5 keep test mode; a resumes PASS\nHOST C: Monitor u brakes/aims at pitch 1920; j/k +/-10us and +/-150us bounded; c/v reject unsettled and apply mirrored 4/5; 0/a unchanged PASS\n'
+stderr=''
+exit=0
+
+UPPER MIRROR ROLLBACK SCRIPT
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\upper_mirror_check_xtppop4h'
+command=['D:\\Git\\bin\\bash.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\ROLLBACK.sh', 'neck_random.c']
+stdout=''
+stderr=''
+exit=0
+rollback_sha256=4af34c8325040eb16159e3f4b5e4b8b9ffbcda380198061a7852550bc71ee3de
+
+UPPER MIRROR ROLLBACK
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3'
+command=['D:\\Espressif\\tools\\python\\python.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\check_balanced.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\upper_mirror_check_xtppop4h\\neck_random.c', '--seed', '0x5eed1234', '--moves', '20000']
+stdout='HOST C: YAW_MAX_US=1840; yaw min/center/max=780/1310/1840us; spans -530/+530us; request 2030us -> 1840us, mocked PWM duty=1507 PASS\nHOST C: mocked yaw PWM duty at min/center/max=639/1073/1507 PASS\nHOST C: balanced 20000 auto directions; seed=0x5eed1234; total directions=[5000, 5000, 4800, 1600, 1600, 800, 600, 600]; exact quota [25, 25, 24, 8, 8, 4, 3, 3] every 100 PASS\nHOST C: fixed 10-action blocks each one lower in slots 3..8; no successive lowers; alternating horizontal quotas PASS\nHOST C: all 8 manual endpoints x 3 grades; left/right from center=780/1840us; wide=11197; successive wide pairs=4093; max sampled load=1.000; envelope PASS\nHOST C: default 4/5 yaw=1200/1420us at pitch 1920us; near yaw span=85us; 4/5 center-start durations=[[3215, 3215], [3215, 3215], [2500, 2500]]ms PASS\nHOST C: symmetric manual left/right duration per grade=[[7950, 7950], [5679, 5679], [4518, 4518]]ms; successive level sweeps limited to 650us; auto level moves >=800us forced FAST=156 PASS\nHOST C: upper pitch caps 70/90us/s and end holds 200/850ms; observed upper speed=[3926, 4074]; holds=[4020, 3980] PASS\nHOST C: exact center=(1310, 1800); after every 5 completed auto directions; center holds=300ms, 4000 simulated; snapshot/restore, PWM startup/shutdown and Monitor preemption PASS (stubs, no hardware)\nHOST C: Monitor 0 brakes, centers and holds; 1/2/4/5 keep test mode; a resumes PASS\nHOST C: Monitor u brakes/aims at pitch 1920; j/k +/-10us and +/-150us bounded; c/v reject unsettled and apply mirrored 4/5; 0/a unchanged PASS\n'
+stderr=''
+exit=0
+
+UPPER MIRROR PATCH REAPPLY
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\upper_mirror_check_xtppop4h'
+command=['D:\\Git\\cmd\\git.EXE', '-c', 'core.whitespace=cr-at-eol', 'apply', '--no-index', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\upper_mirror_check_xtppop4h\\DIFF.patch']
+stdout=''
+stderr=''
+exit=0
+UPPER MIRROR ACTIVE sha256=0e7708c8c49b1ca53e62cd58e148e22d1deda98aed23f2c2f0fdf5416f674828; upper-face baseline archived.
+
+UPPER MIRROR ESP-IDF BUILD
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3'
+command=['D:\\Espressif\\tools\\ninja\\1.12.1\\ninja.exe', '-C', 'build', '-j', '2']
+stdout='ninja: Entering directory `build\'\n[1/9] Performing build step for \'bootloader\'\n[1/1] C:\\WINDOWS\\system32\\cmd.exe /C "cd /D D:\\Desktop\\XQ_project\\neck_random_s3\\build\\bootloader\\esp-idf\\esptool_py && D:\\Espressif\\python_env\\idf5.3_py3.11_env\\Scripts\\python.exe D:/Espressif/frameworks/esp-idf-v5.3.2/components/partition_table/check_sizes.py --offset 0x8000 bootloader 0x0 D:/Desktop/XQ_project/neck_random_s3/build/bootloader/bootloader.bin"\n\nBootloader binary size 0x5490 bytes. 0x2b70 bytes (34%) free.\n\n\n[2/9] No install step for \'bootloader\'\n[3/9] Completed \'bootloader\'\n[4/9] Building C object esp-idf/main/CMakeFiles/__idf_main.dir/neck_random.c.obj\n[5/9] Linking C static library esp-idf\\main\\libmain.a\n[6/9] Generating ld/sections.ld\n[7/9] Linking CXX executable neck_random_s3.elf\n[8/9] Generating binary image from built executable\nesptool.py v4.12.0\n\nCreating esp32s3 image...\n\nMerged 2 ELF sections\n\nSuccessfully created esp32s3 image.\n\nGenerated D:/Desktop/XQ_project/neck_random_s3/build/neck_random_s3.bin\n[9/9] C:\\WINDOWS\\system32\\cmd.exe /C "cd /D D:\\Desktop\\XQ_project\\neck_random_s3\\build\\esp-idf\\esptool_py && D:\\Espressif\\python_env\\idf5.3_py3.11_env\\Scripts\\python.exe D:/Espressif/frameworks/esp-idf-v5.3.2/components/partition_table/check_sizes.py --offset 0x8000 partition --type app D:/Desktop/XQ_project/neck_random_s3/build/partition_table/partition-table.bin D:/Desktop/XQ_project/neck_random_s3/build/neck_random_s3.bin"\nneck_random_s3.bin binary size 0x38230 bytes. Smallest app partition is 0x100000 bytes. 0xc7dd0 bytes (78%) free.\n\n'
+stderr=''
+exit=0
+firmware=D:\Desktop\XQ_project\neck_random_s3\build\neck_random_s3.bin
+bytes=229936
+sha256=e0a284402dc0e37036ce264661af9ca39ad94f4f0af06d9e4dc28681a3d35aed
+build_log=D:\Desktop\XQ_project\neck_random_s3\verification\smooth_trial\build_upper_mirror.log
+No serial access or flashing attempted.
+
+MOTIFS TRANSACTION active=D:\Desktop\XQ_project\neck_random_s3\main\neck_random.c
+changed=motif trajectory planner, automatic selection, Monitor motion controls and pitch floor
+baseline_sha256=0e7708c8c49b1ca53e62cd58e148e22d1deda98aed23f2c2f0fdf5416f674828
+candidate_sha256=9c169967b8886f07a4c0d022e647b273a8e6f86761aabefdad459b07c5040885
+
+MOTIFS BASELINE
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3'
+command=['D:\\Espressif\\tools\\python\\python.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\check_motifs.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\main\\neck_random.c', '--seed', '0x5eed1234', '--moves', '20000']
+stdout='HOST C: YAW_MAX_US=1840; yaw min/center/max=780/1310/1840us; spans -530/+530us; request 2030us -> 1840us, mocked PWM duty=1507 PASS\nHOST C: mocked yaw PWM duty at min/center/max=639/1073/1507 PASS\nHOST C: balanced 20000 auto directions; seed=0x5eed1234; total directions=[5000, 5000, 4800, 1600, 1600, 800, 600, 600]; exact quota [25, 25, 24, 8, 8, 4, 3, 3] every 100 PASS\nHOST C: fixed 10-action blocks each one lower in slots 3..8; no successive lowers; alternating horizontal quotas PASS\nHOST C: all 8 manual endpoints x 3 grades; left/right from center=780/1840us; wide=11193; successive wide pairs=4090; max sampled load=1.000; envelope PASS\nHOST C: default 4/5 yaw=1475/1145us at pitch 1920us; near yaw span=128us; 4/5 center-start durations=[[3215, 3215], [3215, 3215], [2500, 2500]]ms PASS\nHOST C: symmetric manual left/right duration per grade=[[7950, 7950], [5679, 5679], [4518, 4518]]ms; successive level sweeps limited to 650us; auto level moves >=800us forced FAST=156 PASS\nHOST C: upper pitch caps 70/90us/s and end holds 200/850ms; observed upper speed=[3926, 4074]; holds=[4020, 3980] PASS\nHOST C: exact center=(1310, 1800); after every 5 completed auto directions; center holds=300ms, 4000 simulated; snapshot/restore, PWM startup/shutdown and Monitor preemption PASS (stubs, no hardware)\nHOST C: Monitor 0 brakes, centers and holds; 1/2/4/5 keep test mode; a resumes PASS\nHOST C: Monitor u brakes/aims at pitch 1920; j/k +/-10us and +/-150us bounded; c/v reject unsettled and apply mirrored 4/5; 0/a unchanged PASS\n'
+stderr=''
+exit=0
+
+MOTIFS MODIFIED CANDIDATE
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3'
+command=['D:\\Espressif\\tools\\python\\python.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\check_motifs.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\motifs_check_iz3kwlfk\\neck_random.c', '--seed', '0x5eed1234', '--moves', '20000']
+stdout='HOST C: software yaw 780/1310/1840, pitch floor/neutral/cap 1800/1800/2080; below-floor requests clipped to mocked PWM duty 1475; sampled max envelope load=0.730 PASS\nHOST C: 1/2 small side-and-return pause 150ms; 3 uninterrupted 950<->1670 FAST; 4/5 yaw 1150/1470 then pitch 1920, with prior in-place lowering when raised PASS\nHOST C: 20000 auto motifs; seed=0x5eed1234; exact quotas [5, 5, 2, 4, 4] per 20, total counts=[5000, 5000, 2000, 4000, 4000]; same-side post-wide tendencies=1744; restored reservations=158 PASS\nHOST C: auto terminal holds 0/200/850ms totals=[12000, 4002, 3998]; manual 0 brake/center/hold, l/r/b/u/i motifs and a resume, 5..8 ignored, zero emitted PWM below floor PASS (stubs; no hardware)\nHOST C: manual 1/2/3/4 jog keys, immediate small single taps, sustained repeat and lease expiry, p snapshot hold, yaw 950..1670 and fixed-axis envelope, pitch floor 1800 PASS\n'
+stderr=''
+exit=0
+
+MOTIFS ROLLBACK SCRIPT
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\motifs_check_iz3kwlfk'
+command=['D:\\Git\\bin\\bash.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\ROLLBACK.sh', 'neck_random.c']
+stdout=''
+stderr=''
+exit=0
+rollback_sha256=0e7708c8c49b1ca53e62cd58e148e22d1deda98aed23f2c2f0fdf5416f674828
+
+MOTIFS ROLLBACK
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3'
+command=['D:\\Espressif\\tools\\python\\python.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\check_motifs.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\motifs_check_iz3kwlfk\\neck_random.c', '--seed', '0x5eed1234', '--moves', '20000']
+stdout='HOST C: YAW_MAX_US=1840; yaw min/center/max=780/1310/1840us; spans -530/+530us; request 2030us -> 1840us, mocked PWM duty=1507 PASS\nHOST C: mocked yaw PWM duty at min/center/max=639/1073/1507 PASS\nHOST C: balanced 20000 auto directions; seed=0x5eed1234; total directions=[5000, 5000, 4800, 1600, 1600, 800, 600, 600]; exact quota [25, 25, 24, 8, 8, 4, 3, 3] every 100 PASS\nHOST C: fixed 10-action blocks each one lower in slots 3..8; no successive lowers; alternating horizontal quotas PASS\nHOST C: all 8 manual endpoints x 3 grades; left/right from center=780/1840us; wide=11193; successive wide pairs=4090; max sampled load=1.000; envelope PASS\nHOST C: default 4/5 yaw=1475/1145us at pitch 1920us; near yaw span=128us; 4/5 center-start durations=[[3215, 3215], [3215, 3215], [2500, 2500]]ms PASS\nHOST C: symmetric manual left/right duration per grade=[[7950, 7950], [5679, 5679], [4518, 4518]]ms; successive level sweeps limited to 650us; auto level moves >=800us forced FAST=156 PASS\nHOST C: upper pitch caps 70/90us/s and end holds 200/850ms; observed upper speed=[3926, 4074]; holds=[4020, 3980] PASS\nHOST C: exact center=(1310, 1800); after every 5 completed auto directions; center holds=300ms, 4000 simulated; snapshot/restore, PWM startup/shutdown and Monitor preemption PASS (stubs, no hardware)\nHOST C: Monitor 0 brakes, centers and holds; 1/2/4/5 keep test mode; a resumes PASS\nHOST C: Monitor u brakes/aims at pitch 1920; j/k +/-10us and +/-150us bounded; c/v reject unsettled and apply mirrored 4/5; 0/a unchanged PASS\n'
+stderr=''
+exit=0
+
+MOTIFS PATCH REAPPLY
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\motifs_check_iz3kwlfk'
+command=['D:\\Git\\cmd\\git.EXE', '-c', 'core.whitespace=cr-at-eol', 'apply', '--no-index', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\motifs_check_iz3kwlfk\\DIFF.patch']
+stdout=''
+stderr=''
+exit=0
+MOTIFS ACTIVE sha256=9c169967b8886f07a4c0d022e647b273a8e6f86761aabefdad459b07c5040885; upper-mirror baseline archived.
+
+MOTIFS ESP-IDF BUILD
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3'
+command=['D:\\Espressif\\tools\\ninja\\1.12.1\\ninja.exe', '-C', 'build', '-j', '2']
+stdout='ninja: Entering directory `build\'\n[1/9] Performing build step for \'bootloader\'\n[1/1] C:\\WINDOWS\\system32\\cmd.exe /C "cd /D D:\\Desktop\\XQ_project\\neck_random_s3\\build\\bootloader\\esp-idf\\esptool_py && D:\\Espressif\\python_env\\idf5.3_py3.11_env\\Scripts\\python.exe D:/Espressif/frameworks/esp-idf-v5.3.2/components/partition_table/check_sizes.py --offset 0x8000 bootloader 0x0 D:/Desktop/XQ_project/neck_random_s3/build/bootloader/bootloader.bin"\n\nBootloader binary size 0x5490 bytes. 0x2b70 bytes (34%) free.\n\n\n[2/9] No install step for \'bootloader\'\n[3/9] Completed \'bootloader\'\n[4/9] Building C object esp-idf/main/CMakeFiles/__idf_main.dir/neck_random.c.obj\n[5/9] Linking C static library esp-idf\\main\\libmain.a\n[6/9] Generating ld/sections.ld\n[7/9] Linking CXX executable neck_random_s3.elf\n[8/9] Generating binary image from built executable\nesptool.py v4.12.0\n\nCreating esp32s3 image...\n\nMerged 2 ELF sections\n\nSuccessfully created esp32s3 image.\n\nGenerated D:/Desktop/XQ_project/neck_random_s3/build/neck_random_s3.bin\n[9/9] C:\\WINDOWS\\system32\\cmd.exe /C "cd /D D:\\Desktop\\XQ_project\\neck_random_s3\\build\\esp-idf\\esptool_py && D:\\Espressif\\python_env\\idf5.3_py3.11_env\\Scripts\\python.exe D:/Espressif/frameworks/esp-idf-v5.3.2/components/partition_table/check_sizes.py --offset 0x8000 partition --type app D:/Desktop/XQ_project/neck_random_s3/build/partition_table/partition-table.bin D:/Desktop/XQ_project/neck_random_s3/build/neck_random_s3.bin"\nneck_random_s3.bin binary size 0x37e90 bytes. Smallest app partition is 0x100000 bytes. 0xc8170 bytes (78%) free.\n\n'
+stderr=''
+exit=0
+firmware=D:\Desktop\XQ_project\neck_random_s3\build\neck_random_s3.bin
+bytes=229008
+sha256=443d5a5877623db8d4346611fea204716e4d9ab616d5f23a1f81473c4c5e139a
+build_log=D:\Desktop\XQ_project\neck_random_s3\verification\smooth_trial\build_motifs.log
+No serial access or flashing attempted.
+
+MOTIFS CENTER1500 TRANSACTION active=D:\Desktop\XQ_project\neck_random_s3\main\neck_random.c
+changed=YAW_CENTER_US only: 1310 -> 1500 us; unchanged +/-530 sweep derives 970..2030 us
+baseline_sha256=9c169967b8886f07a4c0d022e647b273a8e6f86761aabefdad459b07c5040885
+candidate_sha256=e8f030e24c0d4fc0d5caaefaf0df035dc335f70b47a12f51f3cc1b453a5aa343
+
+MOTIFS CENTER1500 BASELINE
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3'
+command=['D:\\Espressif\\tools\\python\\python.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\check_motifs.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\main\\neck_random.c', '--seed', '0x5eed1234', '--moves', '20000']
+stdout='HOST C: software yaw 780/1310/1840, pitch floor/neutral/cap 1800/1800/2080; below-floor requests clipped to mocked PWM duty 1475; sampled max envelope load=0.730 PASS\nHOST C: 1/2 small side-and-return pause 150ms; 3 uninterrupted 950<->1670 FAST; 4/5 yaw 1150/1470 then pitch 1920, with prior in-place lowering when raised PASS\nHOST C: 20000 auto motifs; seed=0x5eed1234; exact quotas [5, 5, 2, 4, 4] per 20, total counts=[5000, 5000, 2000, 4000, 4000]; same-side post-wide tendencies=1744; restored reservations=158 PASS\nHOST C: auto terminal holds 0/200/850ms totals=[12000, 4002, 3998]; manual 0 brake/center/hold, l/r/b/u/i motifs and a resume, 5..8 ignored, zero emitted PWM below floor PASS (stubs; no hardware)\nHOST C: manual 1/2/3/4 jog keys, immediate small single taps, sustained repeat and lease expiry, p snapshot hold, yaw 950..1670 and fixed-axis envelope, pitch floor 1800 PASS\n'
+stderr=''
+exit=0
+
+MOTIFS CENTER1500 MODIFIED CANDIDATE
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3'
+command=['D:\\Espressif\\tools\\python\\python.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\check_motifs.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\motifs_center1500_check_x926pe7q\\neck_random.c', '--seed', '0x5eed1234', '--moves', '20000']
+stdout='HOST C: software yaw 970/1500/2030, pitch floor/neutral/cap 1800/1800/2080; below-floor requests clipped to mocked PWM duty 1475; sampled max envelope load=0.730 PASS\nHOST C: 1/2 small side-and-return pause 150ms; 3 uninterrupted 1140<->1860 FAST; 4/5 yaw 1340/1660 then pitch 1920, with prior in-place lowering when raised PASS\nHOST C: 20000 auto motifs; seed=0x5eed1234; exact quotas [5, 5, 2, 4, 4] per 20, total counts=[5000, 5000, 2000, 4000, 4000]; same-side post-wide tendencies=1744; restored reservations=158 PASS\nHOST C: auto terminal holds 0/200/850ms totals=[12000, 4002, 3998]; manual 0 brake/center/hold, l/r/b/u/i motifs and a resume, 5..8 ignored, zero emitted PWM below floor PASS (stubs; no hardware)\nHOST C: manual 1/2/3/4 jog keys, immediate small single taps, sustained repeat and lease expiry, p snapshot hold, yaw 1140..1860 and fixed-axis envelope, pitch floor 1800 PASS\n'
+stderr=''
+exit=0
+
+MOTIFS CENTER1500 ROLLBACK SCRIPT
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\motifs_center1500_check_x926pe7q'
+command=['D:\\Git\\bin\\bash.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\ROLLBACK.sh', 'neck_random.c']
+stdout=''
+stderr=''
+exit=0
+rollback_sha256=9c169967b8886f07a4c0d022e647b273a8e6f86761aabefdad459b07c5040885
+
+MOTIFS CENTER1500 ROLLBACK
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3'
+command=['D:\\Espressif\\tools\\python\\python.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\check_motifs.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\motifs_center1500_check_x926pe7q\\neck_random.c', '--seed', '0x5eed1234', '--moves', '20000']
+stdout='HOST C: software yaw 780/1310/1840, pitch floor/neutral/cap 1800/1800/2080; below-floor requests clipped to mocked PWM duty 1475; sampled max envelope load=0.730 PASS\nHOST C: 1/2 small side-and-return pause 150ms; 3 uninterrupted 950<->1670 FAST; 4/5 yaw 1150/1470 then pitch 1920, with prior in-place lowering when raised PASS\nHOST C: 20000 auto motifs; seed=0x5eed1234; exact quotas [5, 5, 2, 4, 4] per 20, total counts=[5000, 5000, 2000, 4000, 4000]; same-side post-wide tendencies=1744; restored reservations=158 PASS\nHOST C: auto terminal holds 0/200/850ms totals=[12000, 4002, 3998]; manual 0 brake/center/hold, l/r/b/u/i motifs and a resume, 5..8 ignored, zero emitted PWM below floor PASS (stubs; no hardware)\nHOST C: manual 1/2/3/4 jog keys, immediate small single taps, sustained repeat and lease expiry, p snapshot hold, yaw 950..1670 and fixed-axis envelope, pitch floor 1800 PASS\n'
+stderr=''
+exit=0
+
+MOTIFS CENTER1500 PATCH REAPPLY
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\motifs_center1500_check_x926pe7q'
+command=['D:\\Git\\cmd\\git.EXE', '-c', 'core.whitespace=cr-at-eol', 'apply', '--no-index', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\motifs_center1500_check_x926pe7q\\DIFF.patch']
+stdout=''
+stderr=''
+exit=0
+MOTIFS CENTER1500 ACTIVE sha256=e8f030e24c0d4fc0d5caaefaf0df035dc335f70b47a12f51f3cc1b453a5aa343; motifs baseline archived.
+
+MOTIFS CENTER1500 ESP-IDF BUILD
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3'
+command=['D:\\Espressif\\tools\\ninja\\1.12.1\\ninja.exe', '-C', 'build', '-j', '2']
+stdout='ninja: Entering directory `build\'\n[1/9] Performing build step for \'bootloader\'\n[1/1] C:\\WINDOWS\\system32\\cmd.exe /C "cd /D D:\\Desktop\\XQ_project\\neck_random_s3\\build\\bootloader\\esp-idf\\esptool_py && D:\\Espressif\\python_env\\idf5.3_py3.11_env\\Scripts\\python.exe D:/Espressif/frameworks/esp-idf-v5.3.2/components/partition_table/check_sizes.py --offset 0x8000 bootloader 0x0 D:/Desktop/XQ_project/neck_random_s3/build/bootloader/bootloader.bin"\n\nBootloader binary size 0x5490 bytes. 0x2b70 bytes (34%) free.\n\n\n[2/9] No install step for \'bootloader\'\n[3/9] Completed \'bootloader\'\n[4/9] Building C object esp-idf/main/CMakeFiles/__idf_main.dir/neck_random.c.obj\n[5/9] Linking C static library esp-idf\\main\\libmain.a\n[6/9] Generating ld/sections.ld\n[7/9] Linking CXX executable neck_random_s3.elf\n[8/9] Generating binary image from built executable\nesptool.py v4.12.0\n\nCreating esp32s3 image...\n\nMerged 2 ELF sections\n\nSuccessfully created esp32s3 image.\n\nGenerated D:/Desktop/XQ_project/neck_random_s3/build/neck_random_s3.bin\n[9/9] C:\\WINDOWS\\system32\\cmd.exe /C "cd /D D:\\Desktop\\XQ_project\\neck_random_s3\\build\\esp-idf\\esptool_py && D:\\Espressif\\python_env\\idf5.3_py3.11_env\\Scripts\\python.exe D:/Espressif/frameworks/esp-idf-v5.3.2/components/partition_table/check_sizes.py --offset 0x8000 partition --type app D:/Desktop/XQ_project/neck_random_s3/build/partition_table/partition-table.bin D:/Desktop/XQ_project/neck_random_s3/build/neck_random_s3.bin"\nneck_random_s3.bin binary size 0x37e90 bytes. Smallest app partition is 0x100000 bytes. 0xc8170 bytes (78%) free.\n\n'
+stderr=''
+exit=0
+firmware=D:\Desktop\XQ_project\neck_random_s3\build\neck_random_s3.bin
+bytes=229008
+sha256=91a85091eb2a8720b9299b95a172cd15f4352839d28c570fb1ae67df7ecd5b78
+build_log=D:\Desktop\XQ_project\neck_random_s3\verification\smooth_trial\build_motifs_center1500.log
+No serial access or flashing attempted.
+
+MEASURED MOTIFS TRANSACTION active=D:\Desktop\XQ_project\neck_random_s3\main\neck_random.c
+changed=measured limits, motif amplitudes, alternating automatic wide directions; Monitor unchanged
+baseline_sha256=e8f030e24c0d4fc0d5caaefaf0df035dc335f70b47a12f51f3cc1b453a5aa343
+candidate_sha256=75a3cf35562592638695f32734faca70427829e717a37bb7ff1e484e307bbb47
+
+MEASURED MOTIFS BASELINE
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3'
+command=['D:\\Espressif\\tools\\python\\python.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\check_motifs.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\main\\neck_random.c', '--seed', '0x5eed1234', '--moves', '20000']
+stdout='HOST C: software yaw 970/1500/2030, pitch floor/neutral/cap 1800/1800/2080; below-floor requests clipped to mocked PWM duty 1475; sampled max envelope load=0.730 PASS\nHOST C: 1/2 small side-and-return pause 150ms; 3 uninterrupted 1140<->1860 FAST; 4/5 yaw 1340/1660 then pitch 1920, with prior in-place lowering when raised PASS\nHOST C: 20000 auto motifs; seed=0x5eed1234; exact quotas [5, 5, 2, 4, 4] per 20, total counts=[5000, 5000, 2000, 4000, 4000]; same-side post-wide tendencies=1744; restored reservations=158 PASS\nHOST C: auto terminal holds 0/200/850ms totals=[12000, 4002, 3998]; manual 0 brake/center/hold, l/r/b/u/i motifs and a resume, 5..8 ignored, zero emitted PWM below floor PASS (stubs; no hardware)\nHOST C: manual 1/2/3/4 jog keys, immediate small single taps, sustained repeat and lease expiry, p snapshot hold, yaw 1140..1860 and fixed-axis envelope, pitch floor 1800 PASS\n'
+stderr=''
+exit=0
+
+MEASURED MOTIFS MODIFIED CANDIDATE
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3'
+command=['D:\\Espressif\\tools\\python\\python.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\check_motifs.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\measured_motifs_check_9gzzfidt\\neck_random.c', '--seed', '0x5eed1234', '--moves', '20000']
+stdout='HOST C: software yaw 1340/1500/1660, pitch floor/neutral/cap 1800/1800/1900; below-floor requests clipped to mocked PWM duty 1475; sampled max envelope load=1.000 PASS\nHOST C: 1/2 small side-and-return pause 150ms; 3 uninterrupted 1340<->1660 FAST; 4/5 yaw 1445/1555 then pitch 1860, with prior in-place lowering when raised PASS\nHOST C: 20000 auto motifs; seed=0x5eed1234; exact quotas [5, 5, 2, 4, 4] per 20, total counts=[5000, 5000, 2000, 4000, 4000]; same-side post-wide tendencies=1742; restored reservations=158 PASS\nHOST C: auto terminal holds 0/200/850ms totals=[12000, 4000, 4000]; manual 0 brake/center/hold, l/r/b/u/i motifs and a resume, 5..8 ignored, zero emitted PWM below floor PASS (stubs; no hardware)\nHOST C: manual 1/2/3/4 jog keys, immediate small single taps, sustained repeat and lease expiry, p snapshot hold, yaw 1340..1660 and fixed-axis envelope, pitch floor 1800 PASS\n'
+stderr=''
+exit=0
+
+MEASURED MOTIFS ROLLBACK SCRIPT
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\measured_motifs_check_9gzzfidt'
+command=['D:\\Git\\bin\\bash.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\ROLLBACK.sh', 'neck_random.c']
+stdout=''
+stderr=''
+exit=0
+rollback_sha256=e8f030e24c0d4fc0d5caaefaf0df035dc335f70b47a12f51f3cc1b453a5aa343
+
+MEASURED MOTIFS ROLLBACK
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3'
+command=['D:\\Espressif\\tools\\python\\python.exe', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\check_motifs.py', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\measured_motifs_check_9gzzfidt\\neck_random.c', '--seed', '0x5eed1234', '--moves', '20000']
+stdout='HOST C: software yaw 970/1500/2030, pitch floor/neutral/cap 1800/1800/2080; below-floor requests clipped to mocked PWM duty 1475; sampled max envelope load=0.730 PASS\nHOST C: 1/2 small side-and-return pause 150ms; 3 uninterrupted 1140<->1860 FAST; 4/5 yaw 1340/1660 then pitch 1920, with prior in-place lowering when raised PASS\nHOST C: 20000 auto motifs; seed=0x5eed1234; exact quotas [5, 5, 2, 4, 4] per 20, total counts=[5000, 5000, 2000, 4000, 4000]; same-side post-wide tendencies=1744; restored reservations=158 PASS\nHOST C: auto terminal holds 0/200/850ms totals=[12000, 4002, 3998]; manual 0 brake/center/hold, l/r/b/u/i motifs and a resume, 5..8 ignored, zero emitted PWM below floor PASS (stubs; no hardware)\nHOST C: manual 1/2/3/4 jog keys, immediate small single taps, sustained repeat and lease expiry, p snapshot hold, yaw 1140..1860 and fixed-axis envelope, pitch floor 1800 PASS\n'
+stderr=''
+exit=0
+
+MEASURED MOTIFS PATCH REAPPLY
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\measured_motifs_check_9gzzfidt'
+command=['D:\\Git\\cmd\\git.EXE', '-c', 'core.whitespace=cr-at-eol', 'apply', '--no-index', 'D:\\Desktop\\XQ_project\\neck_random_s3\\verification\\smooth_trial\\measured_motifs_check_9gzzfidt\\DIFF.patch']
+stdout=''
+stderr=''
+exit=0
+MEASURED MOTIFS ACTIVE sha256=75a3cf35562592638695f32734faca70427829e717a37bb7ff1e484e307bbb47; motifs baseline archived.
+
+MEASURED MOTIFS ESP-IDF BUILD
+cwd='D:\\Desktop\\XQ_project\\neck_random_s3'
+command=['D:\\Espressif\\tools\\ninja\\1.12.1\\ninja.exe', '-C', 'build', '-j', '2']
+stdout='ninja: Entering directory `build\'\n[1/9] Performing build step for \'bootloader\'\n[1/1] C:\\WINDOWS\\system32\\cmd.exe /C "cd /D D:\\Desktop\\XQ_project\\neck_random_s3\\build\\bootloader\\esp-idf\\esptool_py && D:\\Espressif\\python_env\\idf5.3_py3.11_env\\Scripts\\python.exe D:/Espressif/frameworks/esp-idf-v5.3.2/components/partition_table/check_sizes.py --offset 0x8000 bootloader 0x0 D:/Desktop/XQ_project/neck_random_s3/build/bootloader/bootloader.bin"\n\nBootloader binary size 0x5490 bytes. 0x2b70 bytes (34%) free.\n\n\n[2/9] No install step for \'bootloader\'\n[3/9] Completed \'bootloader\'\n[4/9] Building C object esp-idf/main/CMakeFiles/__idf_main.dir/neck_random.c.obj\n[5/9] Linking C static library esp-idf\\main\\libmain.a\n[6/9] Generating ld/sections.ld\n[7/9] Linking CXX executable neck_random_s3.elf\n[8/9] Generating binary image from built executable\nesptool.py v4.12.0\n\nCreating esp32s3 image...\n\nMerged 2 ELF sections\n\nSuccessfully created esp32s3 image.\n\nGenerated D:/Desktop/XQ_project/neck_random_s3/build/neck_random_s3.bin\n[9/9] C:\\WINDOWS\\system32\\cmd.exe /C "cd /D D:\\Desktop\\XQ_project\\neck_random_s3\\build\\esp-idf\\esptool_py && D:\\Espressif\\python_env\\idf5.3_py3.11_env\\Scripts\\python.exe D:/Espressif/frameworks/esp-idf-v5.3.2/components/partition_table/check_sizes.py --offset 0x8000 partition --type app D:/Desktop/XQ_project/neck_random_s3/build/partition_table/partition-table.bin D:/Desktop/XQ_project/neck_random_s3/build/neck_random_s3.bin"\nneck_random_s3.bin binary size 0x37e80 bytes. Smallest app partition is 0x100000 bytes. 0xc8180 bytes (78%) free.\n\n'
+stderr=''
+exit=0
+firmware=D:\Desktop\XQ_project\neck_random_s3\build\neck_random_s3.bin
+bytes=228992
+sha256=548840061d994f437018f65fa0178fd285165af2064ca4a44f756ebe5fd10c3d
+build_log=D:\Desktop\XQ_project\neck_random_s3\verification\smooth_trial\build_measured_motifs.log
+No serial access or flashing attempted.

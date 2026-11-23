@@ -1,0 +1,166 @@
+--- a/neck_random.c
++++ b/neck_random.c
+@@ -55,6 +55,9 @@
+ #define MOVE_MIN_MS 400
+ #define BRAKE_MS 160
+ #define ACTION_COUNT 8U
++#define UPPER_ALIGN_PITCH_US 1920
++#define UPPER_ALIGN_YAW_LIMIT_US 150
++#define UPPER_ALIGN_STEP_US 10
+ static const char *TAG="NECK_BALANCED";
+ static const gpio_num_t servo_pins[SERVO_COUNT]={13,14};
+ static const ledc_channel_t servo_channels[SERVO_COUNT]={LEDC_CHANNEL_0,LEDC_CHANNEL_1};
+@@ -63,8 +66,18 @@
+ typedef enum { TEMPO_SLOW, TEMPO_MID, TEMPO_FAST } tempo_t;
+ typedef struct { position_t to; path_t path; int bow_us; int duration_ms; } segment_t;
+ typedef struct { segment_t seg[2]; unsigned count, hold_ms; const char *name; } action_t;
+-enum { MONITOR_CENTER=ACTION_COUNT+1, MONITOR_RESUME };
+-typedef struct { unsigned pending; tempo_t tempo; unsigned hold_ms; bool hold_mode; } monitor_t;
++enum { MONITOR_CENTER=ACTION_COUNT+1, MONITOR_RESUME, MONITOR_UPPER_AIM,
++       MONITOR_UPPER_APPLY_POS, MONITOR_UPPER_APPLY_NEG };
++typedef struct {
++    unsigned pending;
++    tempo_t tempo;
++    unsigned hold_ms;
++    bool hold_mode,upper_tuning,upper_settled;
++    int upper_trial_us;
++} monitor_t;
++static int upper_face_center_us=YAW_CENTER_US;
++static bool upper_face_calibrated;
++static int upper_face_right_sign=1;
+ typedef struct {
+     unsigned slot, horizontal_mask, down_slot;
+     uint8_t horizontal[2], upper[3], lower[3];
+@@ -136,6 +149,12 @@
+     return s;
+ }
+ static bool upper_direction(unsigned id) { return id>=3 && id<=5; }
++static int upper_diagonal_yaw(unsigned id,bool near) {
++    int side=id==4?-1:1;
++    /* After visual alignment, 4 looks to the right and 5 to the left. */
++    if(upper_face_calibrated) side=-side*upper_face_right_sign;
++    return upper_face_center_us+side*(near?85:110);
++}
+ /* Pure pitch keeps yaw when possible, otherwise only retracts within the same side. */
+ static int yaw_for_pitch(int yaw,int pitch) {
+     int y=yaw-YAW_CENTER_US,p=pitch-PITCH_CENTER_US;
+@@ -166,12 +185,12 @@
+         to.yaw=yaw_for_pitch(from.yaw,to.pitch);
+         break;
+     case 4:
+-        a.name="look_up_left"; to=(position_t){YAW_CENTER_US-110,1920}; path=LATE_YAW;
+-        if(abs(from.yaw-to.yaw)<20 && abs(from.pitch-to.pitch)<20) to=(position_t){YAW_CENTER_US-85,1950};
++        a.name="look_up_left"; to=(position_t){upper_diagonal_yaw(key,false),UPPER_ALIGN_PITCH_US}; path=LATE_YAW;
++        if(abs(from.yaw-to.yaw)<20 && abs(from.pitch-to.pitch)<20) to=(position_t){upper_diagonal_yaw(key,true),1950};
+         break;
+     case 5:
+-        a.name="look_up_right"; to=(position_t){YAW_CENTER_US+110,1920}; path=LATE_YAW;
+-        if(abs(from.yaw-to.yaw)<20 && abs(from.pitch-to.pitch)<20) to=(position_t){YAW_CENTER_US+85,1950};
++        a.name="look_up_right"; to=(position_t){upper_diagonal_yaw(key,false),UPPER_ALIGN_PITCH_US}; path=LATE_YAW;
++        if(abs(from.yaw-to.yaw)<20 && abs(from.pitch-to.pitch)<20) to=(position_t){upper_diagonal_yaw(key,true),1950};
+         break;
+     case 6:
+         a.name="look_down";
+@@ -247,7 +266,8 @@
+ static unsigned choose_scheduled_direction(schedule_t *s,position_t from,bool last_wide,uint32_t ticket) {
+     unsigned id=next_direction(s,ticket);
+     if(last_wide && (id==4 || id==5)) {
+-        unsigned same=from.yaw>YAW_CENTER_US?5U:4U;
++        unsigned same=from.yaw>upper_face_center_us?5U:4U;
++        if(upper_face_calibrated && upper_face_right_sign>0) same=same==4?5U:4U;
+         if(id!=same) {
+             unsigned preferred=s->upper[same-3]?same:3U;
+             if(s->upper[preferred-3]) {
+@@ -275,6 +295,9 @@
+ static bool recenter_due(unsigned completed) { return completed>=CENTER_EVERY; }
+ static segment_t plan_recenter(position_t from) {
+     return plan_segment(from,(position_t){YAW_CENTER_US,PITCH_CENTER_US},LINE,YAW_MID_US_S,PITCH_MID_US_S);
++}
++static segment_t plan_upper_alignment(position_t from,int yaw) {
++    return plan_segment(from,(position_t){yaw,UPPER_ALIGN_PITCH_US},LINE,YAW_MID_US_S,PITCH_MID_US_S);
+ }
+ static const char *tempo_name(tempo_t tempo) {
+     return tempo==TEMPO_SLOW?"SLOW":tempo==TEMPO_MID?"MID":"FAST";
+@@ -295,10 +318,33 @@
+     float u=unit(since_ms/BRAKE_MS);
+     return BRAKE_MS*(u-u*u*u+0.5f*u*u*u*u);
+ }
++static void request_upper_alignment(monitor_t *m,int yaw) {
++    m->upper_trial_us=clamp(yaw,YAW_CENTER_US-UPPER_ALIGN_YAW_LIMIT_US,YAW_CENTER_US+UPPER_ALIGN_YAW_LIMIT_US);
++    m->upper_tuning=true;
++    m->upper_settled=false;
++    m->pending=MONITOR_UPPER_AIM;
++}
++static bool apply_upper_alignment(monitor_t *m,unsigned command) {
++    if(!m->upper_tuning || !m->upper_settled || !m->hold_mode ||
++       (command!=MONITOR_UPPER_APPLY_POS && command!=MONITOR_UPPER_APPLY_NEG)) return false;
++    upper_face_center_us=m->upper_trial_us;
++    upper_face_right_sign=command==MONITOR_UPPER_APPLY_POS?1:-1;
++    upper_face_calibrated=true;
++    m->upper_tuning=false;
++    m->upper_settled=false;
++    return true;
++}
+ static bool monitor_byte(monitor_t *m,unsigned char ch) {
+-    if(ch=='0') m->pending=MONITOR_CENTER;
+-    else if((ch=='a' || ch=='A') && (m->hold_mode || m->pending==MONITOR_CENTER)) m->pending=MONITOR_RESUME;
+-    else if(ch>='1' && ch<='0'+ACTION_COUNT) m->pending=(unsigned)(ch-'0');
++    if(ch=='0') { m->upper_tuning=false; m->pending=MONITOR_CENTER; }
++    else if((ch=='a' || ch=='A') && (m->hold_mode || m->pending==MONITOR_CENTER || m->upper_tuning)) {
++        m->upper_tuning=false; m->pending=MONITOR_RESUME;
++    }
++    else if(ch>='1' && ch<='0'+ACTION_COUNT) { m->upper_tuning=false; m->pending=(unsigned)(ch-'0'); }
++    else if(ch=='u' || ch=='U') request_upper_alignment(m,upper_face_center_us);
++    else if(m->upper_tuning && (ch=='j' || ch=='J')) request_upper_alignment(m,m->upper_trial_us-UPPER_ALIGN_STEP_US);
++    else if(m->upper_tuning && (ch=='k' || ch=='K')) request_upper_alignment(m,m->upper_trial_us+UPPER_ALIGN_STEP_US);
++    else if(m->upper_tuning && m->upper_settled && (ch=='c' || ch=='C')) m->pending=MONITOR_UPPER_APPLY_POS;
++    else if(m->upper_tuning && m->upper_settled && (ch=='v' || ch=='V')) m->pending=MONITOR_UPPER_APPLY_NEG;
+     else if(ch=='s' || ch=='S') { m->tempo=TEMPO_SLOW; return true; }
+     else if(ch=='m' || ch=='M') { m->tempo=TEMPO_MID; return true; }
+     else if(ch=='f' || ch=='F') { m->tempo=TEMPO_FAST; return true; }
+@@ -309,9 +355,9 @@
+ }
+ static unsigned take_monitor_control(monitor_t *m) {
+     unsigned command=m->pending;
+-    if(command!=MONITOR_CENTER && command!=MONITOR_RESUME) return 0;
++    if(command<MONITOR_CENTER || command>MONITOR_UPPER_APPLY_NEG) return 0;
+     m->pending=0;
+-    m->hold_mode=command==MONITOR_CENTER;
++    m->hold_mode=command!=MONITOR_RESUME;
+     return command;
+ }
+ static bool monitor_hold_idle(const monitor_t *m) { return m->hold_mode && m->pending==0; }
+@@ -479,7 +525,7 @@
+         schedule_t schedule={0};
+         unsigned completed=0;
+         bool last_wide=false;
+-        if(running) ESP_LOGI(TAG,"AUTO READY: 0 center+test hold | 1 left 2 right 4 up-left 5 up-right | a auto");
++        if(running) ESP_LOGI(TAG,"AUTO READY: 0 center | 1/2/4/5 test | u upper align, j/k step, c/v apply | a auto");
+         while(running) {
+             if(stop_requested()) break;
+             poll_monitor(&monitor);
+@@ -487,6 +533,24 @@
+             if(control==MONITOR_RESUME) {
+                 hold_until=0;
+                 ESP_LOGI(TAG,"AUTO RESUMED");
++                continue;
++            }
++            if(control==MONITOR_UPPER_AIM) {
++                segment_t align=plan_upper_alignment(current,monitor.upper_trial_us);
++                motion_result_t result=move_segment(&current,align,&monitor);
++                if(result==SHUTDOWN) break;
++                if(result==FINISHED) {
++                    monitor.upper_settled=true;
++                    ESP_LOGI(TAG,"UPPER ALIGN READY yaw=%d pitch=%d | j/k step | c if k turns right, v if j turns right",
++                        current.yaw,current.pitch);
++                }
++                continue;
++            }
++            if(control==MONITOR_UPPER_APPLY_POS || control==MONITOR_UPPER_APPLY_NEG) {
++                if(apply_upper_alignment(&monitor,control)) {
++                    ESP_LOGI(TAG,"UPPER ALIGNED yaw=%d pitch=%d | 4 yaw=%d, 5 yaw=%d | RAM until reboot",
++                        upper_face_center_us,UPPER_ALIGN_PITCH_US,upper_diagonal_yaw(4,false),upper_diagonal_yaw(5,false));
++                }
+                 continue;
+             }
+             bool manual_center=control==MONITOR_CENTER;

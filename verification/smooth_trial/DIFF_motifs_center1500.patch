@@ -1,0 +1,11 @@
+--- a/neck_random.c
++++ b/neck_random.c
+@@ -27,7 +27,7 @@
+ #define SERVO_COUNT 2
+ #define BOARD_POWER_EN_PIN 21
+ #define BOARD_POWER_PWM_PIN 11
+-#define YAW_CENTER_US 1310
++#define YAW_CENTER_US 1500
+ #define YAW_SWEEP_US 530
+ #define PITCH_CENTER_US 1800
+ #define PITCH_MEASURED_MIN_US 1580

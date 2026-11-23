@@ -1,0 +1,79 @@
+--- a/neck_random.c
++++ b/neck_random.c
+@@ -64,7 +64,8 @@
+ typedef enum { TEMPO_SLOW, TEMPO_MID, TEMPO_FAST } tempo_t;
+ typedef struct { position_t to; path_t path; int bow_us; int duration_ms; } segment_t;
+ typedef struct { segment_t seg[2]; unsigned count, hold_ms; const char *name; } action_t;
+-typedef struct { unsigned pending; tempo_t tempo; unsigned hold_ms; } monitor_t;
++enum { MONITOR_CENTER=ACTION_COUNT+1, MONITOR_RESUME };
++typedef struct { unsigned pending; tempo_t tempo; unsigned hold_ms; bool hold_mode; } monitor_t;
+ typedef struct {
+     unsigned slot, horizontal_mask, down_slot;
+     uint8_t horizontal[2], upper[3], lower[3];
+@@ -292,7 +293,9 @@
+     return BRAKE_MS*(u-u*u*u+0.5f*u*u*u*u);
+ }
+ static bool monitor_byte(monitor_t *m,unsigned char ch) {
+-    if(ch>='1' && ch<='0'+ACTION_COUNT) m->pending=(unsigned)(ch-'0');
++    if(ch=='0') m->pending=MONITOR_CENTER;
++    else if((ch=='a' || ch=='A') && (m->hold_mode || m->pending==MONITOR_CENTER)) m->pending=MONITOR_RESUME;
++    else if(ch>='1' && ch<='0'+ACTION_COUNT) m->pending=(unsigned)(ch-'0');
+     else if(ch=='s' || ch=='S') { m->tempo=TEMPO_SLOW; return true; }
+     else if(ch=='m' || ch=='M') { m->tempo=TEMPO_MID; return true; }
+     else if(ch=='f' || ch=='F') { m->tempo=TEMPO_FAST; return true; }
+@@ -301,6 +304,14 @@
+     else if(ch=='e' || ch=='E') { m->hold_ms=HOLD_LONG_MS; return true; }
+     return false;
+ }
++static unsigned take_monitor_control(monitor_t *m) {
++    unsigned command=m->pending;
++    if(command!=MONITOR_CENTER && command!=MONITOR_RESUME) return 0;
++    m->pending=0;
++    m->hold_mode=command==MONITOR_CENTER;
++    return command;
++}
++static bool monitor_hold_idle(const monitor_t *m) { return m->hold_mode && m->pending==0; }
+ #define STR_INNER(x) #x
+ #define STR(x) STR_INNER(x)
+ static int monitor_fds[2]={-1,-1};
+@@ -465,25 +476,34 @@
+         schedule_t schedule={0};
+         unsigned completed=0;
+         bool last_wide=false;
+-        if(running) ESP_LOGI(TAG,"AUTO READY: balanced 50/40/10; center every 5 | 1-8 override | s/m/f tempo | q/w/e hold");
++        if(running) ESP_LOGI(TAG,"AUTO READY: 0 center+test hold | 1 left 2 right 4 up-left 5 up-right | a auto");
+         while(running) {
+             if(stop_requested()) break;
+             poll_monitor(&monitor);
++            unsigned control=take_monitor_control(&monitor);
++            if(control==MONITOR_RESUME) {
++                hold_until=0;
++                ESP_LOGI(TAG,"AUTO RESUMED");
++                continue;
++            }
++            bool manual_center=control==MONITOR_CENTER;
+             bool manual=monitor.pending!=0;
+-            if(!manual && esp_timer_get_time()<hold_until) {
++            if(!manual_center && (monitor_hold_idle(&monitor) || (!manual && esp_timer_get_time()<hold_until))) {
+                 vTaskDelay(pdMS_TO_TICKS(10));
+                 continue;
+             }
+-            if(!manual && recenter_due(completed)) {
++            if(manual_center || (!manual && recenter_due(completed))) {
+                 segment_t center=plan_recenter(current);
+-                ESP_LOGI(TAG,"CENTER from=%d,%d target=%d,%d duration_ms=%d hold_ms=%u",
+-                    current.yaw,current.pitch,center.to.yaw,center.to.pitch,center.duration_ms,(unsigned)CENTER_HOLD_MS);
++                ESP_LOGI(TAG,"CENTER from=%d,%d target=%d,%d duration_ms=%d hold_ms=%u mode=%s",
++                    current.yaw,current.pitch,center.to.yaw,center.to.pitch,center.duration_ms,(unsigned)CENTER_HOLD_MS,
++                    manual_center?"TEST":"AUTO");
+                 motion_result_t result=move_segment(&current,center,&monitor);
+                 if(result==SHUTDOWN) break;
+                 if(result==FINISHED) {
+-                    completed=0;
++                    if(!manual_center) completed=0;
+                     last_wide=false;
+                     hold_until=esp_timer_get_time()+CENTER_HOLD_MS*1000LL;
++                    if(manual_center) ESP_LOGI(TAG,"TEST READY: centered at 1500,1800; holds until next key");
+                 }
+                 continue;
+             }
