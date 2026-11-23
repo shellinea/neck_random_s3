@@ -448,19 +448,21 @@ void app_main(void) {
     ESP_ERROR_CHECK(gpio_set_direction(BOARD_POWER_EN_PIN,GPIO_MODE_OUTPUT));
     ESP_ERROR_CHECK(gpio_hold_en(BOARD_POWER_EN_PIN));
     open_monitor();
+    bool first_boot=true;
     for(;;) {
-        wait_for_start();
+        if(!first_boot) wait_for_start();
+        first_boot=false;
         start_pwm();
         position_t current={YAW_CENTER_US,PITCH_CENTER_US};
         output(current,1);
         bool running=run_wait(600);
-        monitor_t monitor={.tempo=TEMPO_MID,.hold_ms=HOLD_SHORT_MS,.hold_mode=true};
+        monitor_t monitor={.tempo=TEMPO_MID,.hold_ms=HOLD_SHORT_MS,.hold_mode=false};
         int64_t hold_until=0;
         schedule_t schedule={0};
         jog_t jog={0};
         unsigned last=0;
         bool wide_start_high=(esp_random()&1U)!=0;
-        if(running) ESP_LOGI(TAG,"TEST READY: 0 center | hold 1/2/3/4 jog | p pose | l/r/b/u/i actions | a auto");
+        if(running) ESP_LOGI(TAG,"AUTO READY: 0 center | hold 1/2/3/4 jog | p pose | l/r/b/u/i actions | a auto");
         while(running) {
             if(stop_requested()) break;
             poll_monitor(&monitor);

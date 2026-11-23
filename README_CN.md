@@ -1,12 +1,12 @@
 # 当前程序：双舵机五动作与 Monitor 连续微调
 
 ## 连接、回中及限幅
-GPIO13偏航（LEDC0），GPIO14俯仰（LEDC1），50 Hz/14 bit。GPIO12实体电源键高有效，GPIO21板级电源保持，GPIO11舵机供电使能。长按3秒开机，舵机会先回偏航1500/俯仰1800us；看到 `TEST READY` 后可直接按键，无需回车。松开启动键后，长按5秒仍执行原来的归位、等待1.5秒和关闭舵机电源逻辑；未修改GPIO/PWM。
+GPIO13偏航（LEDC0），GPIO14俯仰（LEDC1），50 Hz/14 bit。GPIO12实体电源键高有效，GPIO21板级电源保持，GPIO11舵机供电使能。冷上电先回偏航1500/俯仰1800us，等待600ms后自动播放；无需按键。软待机仍需长按3秒唤醒，唤醒后也自动播放。松开启动键后，长按5秒仍执行原来的归位、等待1.5秒和关闭舵机电源逻辑；未修改GPIO/PWM。
 
 偏航软件边界为1340–1660us（1500±160us），**贯穿扫和手动微调**沿用相对中位±160us，平视时对应1340–1660us。俯仰软件边界为1800–1900us，目标和插值输出都不会低于1800us。一轴微调还受双轴联合限幅限制；确认机械余量后再扩大行程。寄存器和日志是指令，不是角度或扭矩反馈。
 
 ## 先用 Monitor 试表情
-当前串口设置为COM10，若设备换口请选实际串口。开机默认停在测试模式，不自动播放。
+当前串口设置为COM10，若设备换口请选实际串口。开机默认自动播放。按 `0` 进入调试模式。
 
 | 键 | 功能 |
 |---|---|
@@ -27,7 +27,7 @@ ESP-IDF Monitor 只发送字符，不提供松键事件：长按依赖操作系�
 应用镜像为 `build/neck_random_s3.bin`，通过 VS Code 的 ESP-IDF Flash and Monitor 烧录整套项目。日志标签 `NECK_MOTIFS`。`verification/smooth_trial/check_motifs.py` 验证主机编译的动作及微调逻辑，不代表上板执行或机械验收。
 
 ## 保留和回滚
-`verification/smooth_trial/DIFF.patch` 从 `before_measured_motifs.c`（使用旧行程的五动作微调版）重建当前源码。该目录 `ROLLBACK.sh TARGET_COPY` 在指定源码副本恢复上一版；不会直接改板上固件。更早版本有俯仰低于1800us的动作，上机前须核对机械范围。
+`verification/smooth_trial/DIFF.patch` 从 `before_autoplay_boot.c`（默认手动调试的五动作版）重建当前源码。该目录 `ROLLBACK.sh TARGET_COPY` 在指定源码副本恢复上一版；不会直接改板上固件。更早版本有俯仰低于1800us的动作，上机前须核对机械范围。
 
 以下为更早的历史记录：用户提交acbed7c的双舵机全行程测试源码保存在verification/before_random_v7.c。
 ROLLBACK.sh TARGET_COPY：保留之前语义，恢复最早禁用随机HOLD基线。

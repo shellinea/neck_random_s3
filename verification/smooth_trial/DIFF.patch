@@ -1,59 +1,27 @@
 --- a/neck_random.c
 +++ b/neck_random.c
-@@ -28,15 +28,15 @@
- #define BOARD_POWER_EN_PIN 21
- #define BOARD_POWER_PWM_PIN 11
- #define YAW_CENTER_US 1500
--#define YAW_SWEEP_US 530
-+#define YAW_SWEEP_US 160
- #define PITCH_CENTER_US 1800
- #define PITCH_MEASURED_MIN_US 1580
--#define PITCH_MEASURED_MAX_US 2100
-+#define PITCH_MEASURED_MAX_US 1900
- #define LIMIT_MARGIN_US 20
- #define YAW_MIN_US (YAW_CENTER_US - YAW_SWEEP_US)
- #define YAW_MAX_US (YAW_CENTER_US + YAW_SWEEP_US)
- #define PITCH_MIN_US PITCH_CENTER_US
--#define PITCH_MAX_US (PITCH_MEASURED_MAX_US - LIMIT_MARGIN_US)
-+#define PITCH_MAX_US PITCH_MEASURED_MAX_US
- #define YAW_SLOW_US_S 125
- #define YAW_MID_US_S 175
- #define YAW_FAST_US_S 220
-@@ -52,11 +52,11 @@
- #define MOVE_MIN_MS 400
- #define BRAKE_MS 160
- #define ACTION_COUNT 5U
--#define SMALL_YAW_US 140
-+#define SMALL_YAW_US 55
- #define SMALL_OUT_HOLD_MS 150
--#define WIDE_DEMO_YAW_US 360
--#define SIDE_UP_YAW_US 160
--#define SIDE_UP_PITCH_US 1920
-+#define WIDE_DEMO_YAW_US 160
-+#define SIDE_UP_YAW_US 55
-+#define SIDE_UP_PITCH_US 1860
- #define JOG_REPEAT_US 150000LL
- #define JOG_LEASE_US 110000LL
- static const char *TAG="NECK_MOTIFS";
-@@ -130,11 +130,10 @@
- static void lower_to_level(action_t *a,position_t *from,int ys,int ps) {
-     add_leg(a,from,(position_t){from->yaw,PITCH_CENTER_US},ys,ps);
- }
--static action_t plan_wide(position_t from,bool high_at_center) {
-+static action_t plan_wide(position_t from,bool high) {
-     action_t a={.name="continuous_level_sweep"};
-     from=constrain(from);
-     lower_to_level(&a,&from,YAW_FAST_US_S,PITCH_FAST_US_S);
--    bool high=from.yaw==YAW_CENTER_US?high_at_center:from.yaw>YAW_CENTER_US;
-     int offset=high?WIDE_DEMO_YAW_US:-WIDE_DEMO_YAW_US;
-     /* If necessary approach the first edge, then cross the midpoint in one segment. */
-     add_leg(&a,&from,(position_t){YAW_CENTER_US+offset,PITCH_CENTER_US},YAW_FAST_US_S,PITCH_FAST_US_S);
-@@ -142,7 +141,7 @@
-     return a;
- }
- static action_t plan_action(unsigned id,position_t from,tempo_t tempo) {
--    if(id==3) return plan_wide(from,false);
-+    if(id==3) return plan_wide(from,from.yaw>YAW_CENTER_US);
-     static const int yaw_speeds[]={YAW_SLOW_US_S,YAW_MID_US_S,YAW_FAST_US_S};
-     static const int pitch_speeds[]={PITCH_SLOW_US_S,PITCH_MID_US_S,PITCH_FAST_US_S};
-     static const char *names[]={"small_left_home","small_right_home","continuous_level_sweep","left_then_up","right_then_up"};
+@@ -448,19 +448,21 @@
+     ESP_ERROR_CHECK(gpio_set_direction(BOARD_POWER_EN_PIN,GPIO_MODE_OUTPUT));
+     ESP_ERROR_CHECK(gpio_hold_en(BOARD_POWER_EN_PIN));
+     open_monitor();
++    bool first_boot=true;
+     for(;;) {
+-        wait_for_start();
++        if(!first_boot) wait_for_start();
++        first_boot=false;
+         start_pwm();
+         position_t current={YAW_CENTER_US,PITCH_CENTER_US};
+         output(current,1);
+         bool running=run_wait(600);
+-        monitor_t monitor={.tempo=TEMPO_MID,.hold_ms=HOLD_SHORT_MS,.hold_mode=true};
++        monitor_t monitor={.tempo=TEMPO_MID,.hold_ms=HOLD_SHORT_MS,.hold_mode=false};
+         int64_t hold_until=0;
+         schedule_t schedule={0};
+         jog_t jog={0};
+         unsigned last=0;
+         bool wide_start_high=(esp_random()&1U)!=0;
+-        if(running) ESP_LOGI(TAG,"TEST READY: 0 center | hold 1/2/3/4 jog | p pose | l/r/b/u/i actions | a auto");
++        if(running) ESP_LOGI(TAG,"AUTO READY: 0 center | hold 1/2/3/4 jog | p pose | l/r/b/u/i actions | a auto");
+         while(running) {
+             if(stop_requested()) break;
+             poll_monitor(&monitor);

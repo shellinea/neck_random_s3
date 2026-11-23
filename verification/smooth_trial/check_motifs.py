@@ -185,7 +185,13 @@ def verify(lib, Action, Pose, Segment, args, source):
     assert (rc := lib.motif_monitor()) == 0, f'manual/interrupt/PWM test {rc}'
     assert (rc := lib.motif_jog_test()) == 0, f'manual jog/lease/snapshot test {rc}'
     assert lib.motif_pause() == 150
-    assert 'hold_mode=true' in source.replace(' ', ''), 'Expected startup Monitor hold'
+    autostart = 'bool first_boot=true;' in source
+    if autostart:
+        assert 'if(!first_boot) wait_for_start();' in source and 'first_boot=false;' in source
+        assert '.hold_ms=HOLD_SHORT_MS,.hold_mode=false' in source and 'run_wait(600)' in source
+    else:
+        assert '.hold_ms=HOLD_SHORT_MS,.hold_mode=true' in source
+    print('STARTUP: ' + ('cold boot centers then enters auto; soft standby retains key wake' if autostart else 'key wake then Monitor hold; a required for auto'))
 
     plan, sent, raw = Action(), Pose(), Pose()
     pitch_duty_floor = (1800*16384+10000)//20000
