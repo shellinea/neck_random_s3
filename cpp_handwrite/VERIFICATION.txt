@@ -1,0 +1,138 @@
+ESP32-S3 C -> C++ HANDWRITTEN REFERENCE / verification 2026-11-27
+Changed site: cpp_handwrite/main/neck_app.cpp app_main and NeckApp; new standalone implementation, no replacement of root main/neck_random.c.
+Original C is a read-only reference. No firmware was flashed, no mechanical behavior was measured.
+PATH D:\Desktop\XQ_project\neck_random_s3\main\neck_random.c | 33319 bytes | SHA256 CA70A9DAC9CB4C1E369E87808DA230FAA6A6CE2728FC70939240CD0039AE64DD
+PATH D:\Desktop\XQ_project\neck_random_s3\sdkconfig | 68539 bytes | SHA256 006370CBF1377BF090F4D852FCEAA0E25A3CDD640F68F7045FADF310B087EE1C
+PATH D:\Desktop\XQ_project\neck_random_s3\cpp_handwrite\main\neck_app.cpp | 11103 bytes | SHA256 4D64F2B02AA85F767498DA277AB82799A17242121F4ABAE0AE2EC12C09F395E8
+PATH D:\Desktop\XQ_project\neck_random_s3\cpp_handwrite\build\comparison\rollback-copy.c | 33319 bytes | SHA256 CA70A9DAC9CB4C1E369E87808DA230FAA6A6CE2728FC70939240CD0039AE64DD
+
+BASELINE / MODIFIED / ROLLBACK: x64 Native Tools CMD, python cpp_handwrite\steps\compare_reference.py
+MSVC /std:c11 for C and /std:c++17 for C++; same five fixed pose inputs and six brake timestamps; see steps/compare_reference.py.
+Rollback command (Git Bash): bash cpp_handwrite/ROLLBACK.sh cpp_handwrite/build/comparison/rollback-copy.c
+Target was initially a scratch byte-copy of neck_app.cpp. Rollback exit 0; source hash restored exactly; candidate remained unchanged.
+First restricted-shell Bash attempt returned -1073741502 with NtCreateDirectoryObject access denied; approved Git Bash rerun returned 0.
+BASELINE exit=0
+stdout:
+limit 1700,1800: 1660,1800
+home 1660,1800: 1500/1800/1715
+limit 1700,1850: 1580,1850
+home 1580,1850: 1580/1800/1340 1500/1800/858
+limit 1300,2000: 1445,1960
+home 1445,1960: 1445/1880/2143 1445/1800/2143 1500/1800/590
+limit 1555,1960: 1555,1960
+home 1555,1960: 1555/1880/2143 1555/1800/2143 1500/1800/590
+limit 1500,1800: 1500,1800
+home 1500,1800:
+brake 0 0.00
+brake 40 37.81
+brake 80 65.00
+brake 120 77.81
+brake 160 80.00
+brake 200 80.00
+stderr:
+(empty)
+
+MODIFIED exit=0
+stdout:
+limit 1700,1800: 1660,1800
+home 1660,1800: 1500/1800/1715
+limit 1700,1850: 1580,1850
+home 1580,1850: 1580/1800/1340 1500/1800/858
+limit 1300,2000: 1445,1960
+home 1445,1960: 1445/1880/2143 1445/1800/2143 1500/1800/590
+limit 1555,1960: 1555,1960
+home 1555,1960: 1555/1880/2143 1555/1800/2143 1500/1800/590
+limit 1500,1800: 1500,1800
+home 1500,1800:
+brake 0 0.00
+brake 40 37.81
+brake 80 65.00
+brake 120 77.81
+brake 160 80.00
+brake 200 80.00
+stderr:
+(empty)
+
+ROLLBACK exit=0
+stdout:
+limit 1700,1800: 1660,1800
+home 1660,1800: 1500/1800/1715
+limit 1700,1850: 1580,1850
+home 1580,1850: 1580/1800/1340 1500/1800/858
+limit 1300,2000: 1445,1960
+home 1445,1960: 1445/1880/2143 1445/1800/2143 1500/1800/590
+limit 1555,1960: 1555,1960
+home 1555,1960: 1555/1880/2143 1555/1800/2143 1500/1800/590
+limit 1500,1800: 1500,1800
+home 1500,1800:
+brake 0 0.00
+brake 40 37.81
+brake 80 65.00
+brake 120 77.81
+brake 160 80.00
+brake 200 80.00
+stderr:
+(empty)
+
+WINDOWS HOST: cpp_handwrite\steps\BUILD_STEPS.cmd exit=0, stderr empty
+00_first_pose.cpp
+00 current=1500,1800 requested=1504,1800
+01_geometry.cpp
+geometry.cpp
+正在生成代码...
+01 1700,1800 => 1660,1800
+01 1700,1850 => 1580,1850
+01 1700,1880 => 1555,1880
+01 1300,2000 => 1445,1960
+02_objects.cpp
+geometry.cpp
+input.cpp
+正在生成代码...
+02 Monitor instances isolated; jog=1508,1800; power thresholds PASS
+03_motion.cpp
+geometry.cpp
+input.cpp
+motion.cpp
+正在生成代码...
+03 recenter=2143/2143/590 ms; scan quota=5/5/6 PASS
+04_polymorphism.cpp
+geometry.cpp
+input.cpp
+motion.cpp
+正在生成代码...
+04 virtual Output: 400ms finishes at 1510; 260ms replacement stops at 1504 PASS
+06_threads.cpp
+06 std::thread: 1000 ordered, drained and joined; close wakes an empty receiver PASS
+All six workstation stages passed. Stage 05 uses ESP-IDF.
+
+FIRMWARE: ESP-IDF v5.3.2-dirty, ESP32-S3; C run from isolated C project copy.
+C: idf.py build (copy in build/c_original); exit=0
+Cpp smoke: idf.py -B build/default -D NECK_SMOKE_ONLY=ON -D SDKCONFIG=build/from-defaults.sdkconfig build; exit=0
+Cpp default: idf.py -B build/default -D NECK_SMOKE_ONLY=OFF -D SDKCONFIG=build/from-defaults.sdkconfig build; exit=0
+Cpp threaded: idf.py -B build/default -D NECK_SMOKE_ONLY=OFF -D NECK_THREADED_SERIAL=ON -D SDKCONFIG=build/from-defaults.sdkconfig build; exit=0
+BIN D:\Desktop\XQ_project\neck_random_s3\cpp_handwrite\build\c_original\build\neck_random_s3.bin | 230560 bytes | SHA256 8EEC98A8301A360A5B443EEF398889639170C76E4976C6DB19FDB3B03A37ADB5
+Full stdout: D:\Desktop\XQ_project\neck_random_s3\cpp_handwrite\build\c.stdout.log
+Bootloader binary size 0x5490 bytes. 0x2b70 bytes (34%) free.
+neck_random_s3.bin binary size 0x384a0 bytes. Smallest app partition is 0x100000 bytes. 0xc7b60 bytes (78%) free.
+Project build complete. To flash, run:
+stderr bytes: 0
+BIN D:\Desktop\XQ_project\neck_random_s3\cpp_handwrite\build\neck_cpp_handwrite-default-smoke-ON.bin | 207024 bytes | SHA256 9C0074578F584E6E768C372256399690EAF3906E8A2C7301FC0DDD5CF0A84999
+Full stdout: D:\Desktop\XQ_project\neck_random_s3\cpp_handwrite\build\default-smoke-ON.stdout.log
+Bootloader binary size 0x5490 bytes. 0x2b70 bytes (34%) free.
+neck_cpp_handwrite.bin binary size 0x328b0 bytes. Smallest app partition is 0x100000 bytes. 0xcd750 bytes (80%) free.
+Project build complete. To flash, run:
+stderr bytes: 0
+BIN D:\Desktop\XQ_project\neck_random_s3\cpp_handwrite\build\neck_cpp_handwrite-default-smoke-OFF.bin | 230688 bytes | SHA256 019C5F439409544F6DD393B62B047FF75792A7F54EFBEF7FB46F8EB5DBE13128
+Full stdout: D:\Desktop\XQ_project\neck_random_s3\cpp_handwrite\build\default-smoke-OFF.stdout.log
+Bootloader binary size 0x5490 bytes. 0x2b70 bytes (34%) free.
+neck_cpp_handwrite.bin binary size 0x38520 bytes. Smallest app partition is 0x100000 bytes. 0xc7ae0 bytes (78%) free.
+Project build complete. To flash, run:
+stderr bytes: 0
+BIN D:\Desktop\XQ_project\neck_random_s3\cpp_handwrite\build\neck_cpp_handwrite-default-threaded.bin | 231296 bytes | SHA256 9D0A6090DCB064C0EE14B127D952C91D8BE575D82AACB06B3302B9B0D50D6D43
+Full stdout: D:\Desktop\XQ_project\neck_random_s3\cpp_handwrite\build\default-threaded.stdout.log
+Bootloader binary size 0x5490 bytes. 0x2b70 bytes (34%) free.
+neck_cpp_handwrite.bin binary size 0x38780 bytes. Smallest app partition is 0x100000 bytes. 0xc7880 bytes (78%) free.
+Project build complete. To flash, run:
+stderr bytes: 0
+
+Patch verification: added files reconstruct exactly in a separate directory; reverse check and reverse apply also run there. The patch excludes itself and ignored build artifacts.
